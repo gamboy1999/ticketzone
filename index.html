@@ -184,7 +184,15 @@ a{color:inherit}
   font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;
 }
 .step:active{background:#e4eaf2}
-.unit-note{margin:0 0 8px;font-size:12.5px;color:var(--faint);line-height:1.5}
+.unit-note{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;line-height:1.3}
+.un-chip{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border:1px solid var(--line);background:#f8fafd;white-space:nowrap}
+.un-k{font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.un-amt{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.un-rate{font-size:11px;color:var(--faint);font-weight:600}
+.un-pay{border-color:#eec6c2;background:#fdf6f5}
+.un-pay .un-k,.un-pay .un-amt{color:var(--red)}
+.un-get{border-color:#c8d4e6;background:#f5f8fd}
+.un-get .un-k,.un-get .un-amt{color:var(--blue)}
 
 /* 담은 목록 */
 .cart{border-top:1px solid var(--line);padding-top:7px}
@@ -406,7 +414,9 @@ a{color:inherit}
   .qty button{width:42px;height:42px}
   .qty input{width:56px;height:42px;font-size:18px}
   .qty .add-btn{min-width:60px;padding:0 12px;font-size:14.5px}
-  .unit-note{font-size:12px;margin-bottom:7px}
+  .unit-note{margin-bottom:8px;gap:5px 8px}
+  .un-chip{padding:4px 8px;gap:5px}
+  .un-amt{font-size:13px}
 
   .cart-list{max-height:196px}
   .out-row{padding:5px 9px}
@@ -474,7 +484,7 @@ a{color:inherit}
 
     <section class="calc" id="calc" aria-labelledby="calc-title">
       <div class="sec-head">
-        <h2 id="calc-title">상품권 계산</h2>
+        <h2 id="calc-title">상품권 계산기</h2>
         <p class="sec-desc">권종과 수량을 하나씩 담으면 지불·수령 금액이 합계로 나옵니다.</p>
       </div>
 
@@ -521,7 +531,7 @@ a{color:inherit}
             </div>
           </div>
 
-          <p class="unit-note" id="unitNote">1장 살 때 96,900원 (3.1%) · 팔 때 96,300원 (3.7%)</p>
+          <p class="unit-note" id="unitNote"><span class="un-chip un-pay"><span class="un-k">살 때</span><b class="un-amt">96,900원</b><span class="un-rate">3.1%</span></span><span class="un-chip un-get"><span class="un-k">팔 때</span><b class="un-amt">96,300원</b><span class="un-rate">3.7%</span></span></p>
 
           <div class="cart" id="cart">
             <div class="cart-head">
@@ -1154,12 +1164,14 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   function setQty(n) {
     n = Math.max(0, Math.min(9999, n));
     qty.value = String(n);
+    renderUnitNote();
   }
 
   qty.addEventListener('input', function () {
     var v = qty.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
     if (v.length > 4) v = v.slice(0, 4);
     if (v !== qty.value) qty.value = v;
+    renderUnitNote();
   });
   qty.addEventListener('blur', function () {
     if (String(qty.value).trim() === '') qty.value = '0';
@@ -1230,6 +1242,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
     saveCart();
     renderCart();
     qty.value = '0';
+    renderUnitNote();
   }
 
   function removeItem(idx) {
@@ -1449,9 +1462,23 @@ window.TICKETZONE_VOUCHER_IMAGES = {
       voucherWrap.hidden = true;
       calcBody.classList.add('no-voucher');
     }
-    unitNote.textContent =
-      '1장 살 때 ' + P.formatWon(u.sell) + ' (' + P.formatRate(u.sellRate) + ')' +
-      ' · 팔 때 ' + P.formatWon(u.buy) + ' (' + P.formatRate(u.buyRate) + ')';
+    renderUnitNote();
+  }
+
+  /* 수량에 따라 살 때·팔 때 금액을 다시 그린다 (수량 0이면 1장 기준) */
+  function renderUnitNote() {
+    var row = byIdx[String(currentIdx)];
+    if (!row) return;
+    var u = P.unit(row);
+    var n = readQty();
+    if (n < 1) n = 1;
+    unitNote.innerHTML =
+      '<span class="un-chip un-pay"><span class="un-k">살 때</span>' +
+      '<b class="un-amt">' + P.formatWon(u.sell * n) + '</b>' +
+      '<span class="un-rate">' + P.formatRate(u.sellRate) + '</span></span>' +
+      '<span class="un-chip un-get"><span class="un-k">팔 때</span>' +
+      '<b class="un-amt">' + P.formatWon(u.buy * n) + '</b>' +
+      '<span class="un-rate">' + P.formatRate(u.buyRate) + '</span></span>';
   }
 
   function markSelected(idx) {
