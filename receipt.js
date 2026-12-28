@@ -243,7 +243,7 @@
     g.fillStyle = '#7a8491';
     g.font = '400 21px "Noto Sans KR", sans-serif';
     g.fillText('상호 티켓존 · 대표 이승환 · 사업자등록번호 284-95-01597', x0, y);
-    g.fillText('경기도 부천시 원미구 길주로 252, 1811호 (중동, 금광베네시타)', x0, y + 34);
+    g.fillText('경기도 부천시 원미구 길주로 252, 1811호 (중동, 금광베네스타)', x0, y + 34);
     return c;
   }
 
