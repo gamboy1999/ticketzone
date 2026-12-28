@@ -946,6 +946,8 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   var currentKind = 'purchase'; // purchase = 살 때(구매), sale = 팔 때(판매)
   var smsText = '';
   var copyTimer = null;
+  /* Pickle 앱(안드로이드) 화면에서만 true. 홈페이지 빌드(build_web.py)는 false로 바꿔 넣는다. */
+  var SMS_FALLBACK = false;
 
   CATS.forEach(function (c) { catRows[c.id] = 0; });
   rows.forEach(function (row) {
@@ -1347,7 +1349,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   /* 안드로이드 Pickle 화면에서는 sms: 링크가 열리지 않고, 클립보드도 막혀 있다.
      그래서 문자·복사 버튼을 누르면 넣을 내용을 읽을 수 있는 칸도 함께 펼쳐 보여 준다. */
   function showSmsText(select) {
-    if (!cart.length || !smsTextWrap) return;
+    if (!SMS_FALLBACK || !cart.length || !smsTextWrap) return;
     smsTextWrap.hidden = false;
     smsTextArea.value = smsText;
     if (select) {
