@@ -1322,7 +1322,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
       lines.push(row.name);
       lines.push(item.qty + '장×' + P.formatWon(price));
     });
-    lines.push('합계 ' + P.formatWon(total));
+    lines.push('총 금액 ' + P.formatWon(total));
     lines.push(purchase ? '위 상품권을 구매 요청합니다.' : '위 상품권을 판매 요청합니다.');
     lines.push('이름: ');
     return lines.join('\n');
