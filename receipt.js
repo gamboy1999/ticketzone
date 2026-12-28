@@ -396,6 +396,21 @@
     setTimeout(function () { URL.revokeObjectURL(objUrl); }, 60000);
   });
 
+  $('newBtn').addEventListener('click', function () {
+    if (!window.confirm('처음으로 돌아갈까요? 지금 내용은 지워집니다.')) return;
+    try { localStorage.removeItem(DKEY); } catch (e) {}
+    $('when').value = localNow();
+    $('name').value = ''; $('tel').value = '';
+    tbody.innerHTML = '';
+    var d0 = PRICES.filter(function (r) { return r.goodsIdx === 26; })[0];
+    addRow(d0 ? d0.name : '', '1');
+    signed = false; sigData = ''; hint.style.display = '';
+    snapSig();
+    try { ctx.clearRect(0, 0, cv.width, cv.height); } catch (e) {}
+    setPreview(false);
+    go(1);
+  });
+
   $('share').addEventListener('click', function () {
     var c = drawReceipt();
     var url = c.toDataURL('image/png');
