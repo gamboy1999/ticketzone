@@ -375,7 +375,9 @@
   }
 
   function fileName() {
-    return '티켓존_상품권_인수증_' + ($('when').value || '').replace(/[-T:]/g, '').slice(0, 12) + '.png';
+    var nm = ($('name').value || '').trim().replace(/[\\/:*?"<>|]+/g, '');
+    var dt = ($('when').value || '').replace(/[-T:]/g, '').slice(0, 12);
+    return '티켓존_상품권_인수증_' + (nm ? nm + '_' : '') + dt + '.png';
   }
 
   function dataURLtoBlob(dataUrl) {
