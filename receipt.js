@@ -248,7 +248,7 @@
     });
     var total = rows.reduce(function (s, r) { return s + r.amt; }, 0);
 
-    var H = 730 + rows.length * 150 + 310;
+    var H = 730 + rows.length * 150 + 240;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var g = c.getContext('2d');
@@ -340,13 +340,6 @@
     g.font = '400 22px "Noto Sans KR", sans-serif';
     g.fillText('티켓존 · 상품권 매입·판매', x0 + 520, y + 100);
     g.fillText(fmtWhen(), x0 + 520, y + 138);
-    y += 210;
-    g.fillStyle = '#c9d1db';
-    g.fillRect(x0, y - 36, x1 - x0, 1.5);
-    g.fillStyle = '#7a8491';
-    g.font = '400 21px "Noto Sans KR", sans-serif';
-    g.fillText('상호 티켓존 · 대표 이승환 · 사업자등록번호 284-95-01597', x0, y);
-    g.fillText('경기도 부천시 원미구 길주로 252, 1811호 (중동, 금광베네스타)', x0, y + 34);
     return c;
   }
 
