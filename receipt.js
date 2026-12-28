@@ -81,6 +81,27 @@
   var hint = $('sighint');
   var signed = false;
   var sigData = '';
+  var sigC = document.createElement('canvas');
+  sigC.width = 1000; sigC.height = 618;
+  function snapSig() {
+    try {
+      var sg = sigC.getContext('2d');
+      sg.setTransform(1, 0, 0, 1, 0, 0);
+      sg.clearRect(0, 0, sigC.width, sigC.height);
+      if (signed && cv.width > 0 && cv.height > 0) sg.drawImage(cv, 0, 0, sigC.width, sigC.height);
+    } catch (e) {}
+  }
+  function setSigFromData(url) {
+    sigData = url;
+    var im = new Image();
+    im.onload = function () {
+      var sg = sigC.getContext('2d');
+      sg.setTransform(1, 0, 0, 1, 0, 0);
+      sg.clearRect(0, 0, sigC.width, sigC.height);
+      sg.drawImage(im, 0, 0, sigC.width, sigC.height);
+    };
+    im.src = url;
+  }
   var drawing = false;
   var last = null;
 
@@ -120,7 +141,7 @@
     last = p;
   });
   function stop() {
-    if (drawing && signed) { try { sigData = cv.toDataURL(); } catch (e) {} saveDraft(); }
+    if (drawing && signed) { try { sigData = cv.toDataURL(); } catch (e) {} snapSig(); saveDraft(); }
     drawing = false; last = null;
   }
   cv.addEventListener('pointerup', stop);
@@ -129,7 +150,7 @@
 
   $('clearSig').addEventListener('click', function () {
     ctx.clearRect(0, 0, cv.width, cv.height);
-    signed = false; sigData = ''; hint.style.display = '';
+    signed = false; sigData = ''; snapSig(); hint.style.display = '';
     saveDraft();
   });
 
@@ -156,11 +177,7 @@
     window.scrollTo(0, 0);
     if (n === 3) fitCanvas();
     if (typeof saveDraft === 'function') saveDraft();
-    if (n !== LAST) {
-      $('preview').hidden = true;
-      $('preview').innerHTML = '';
-      $('previewBtn').textContent = '미리보기';
-    }
+    if (n !== LAST) setPreview(false);
     if (restored) saveDraft();
   }
   $('next').addEventListener('click', function () { go(step + 1); });
@@ -176,7 +193,7 @@
       });
       localStorage.setItem(DKEY, JSON.stringify({
         when: $('when').value, name: $('name').value, tel: $('tel').value,
-        items: items, sig: sigData, step: step
+        items: items, sig: sigData, step: step, prev: previewOpen
       }));
     } catch (e) {}
   }
@@ -192,7 +209,7 @@
       d.items.forEach(function (r) { addRow(r.kind || '', r.qty || '1'); });
     }
     if (d.sig) {
-      sigData = d.sig; signed = true; hint.style.display = 'none';
+      sigData = d.sig; signed = true; hint.style.display = 'none'; setSigFromData(d.sig);
       var img = new Image();
       img.onload = function () {
         var r = cv.parentNode.getBoundingClientRect();
@@ -205,6 +222,7 @@
     }
     if (d.step) go(d.step);
     recalc();
+    if (d.prev && d.step === LAST) setPreview(true);
   }
   restoreDraft();
   restored = true;
@@ -313,10 +331,10 @@
     g.strokeStyle = '#14171c'; g.lineWidth = 2;
     g.strokeRect(x0, y, 420, 170);
     if (signed) {
-      var bw = 400, bh = 150, ar = cv.width / cv.height;
+      var bw = 400, bh = 150, ar = sigC.width / sigC.height;
       var dw = bw, dh = bw / ar;
       if (dh > bh) { dh = bh; dw = bh * ar; }
-      g.drawImage(cv, x0 + 10 + (bw - dw) / 2, y + 10 + (bh - dh) / 2, dw, dh);
+      g.drawImage(sigC, x0 + 10 + (bw - dw) / 2, y + 10 + (bh - dh) / 2, dw, dh);
     }
     g.fillStyle = '#7a8491';
     g.font = '400 22px "Noto Sans KR", sans-serif';
@@ -332,9 +350,15 @@
     return c;
   }
 
-  $('previewBtn').addEventListener('click', function () {
+  var previewOpen = false;
+  function setPreview(open) {
     var box = $('preview');
-    if (!box.hidden) { box.hidden = true; $('previewBtn').textContent = '미리보기'; return; }
+    previewOpen = !!open;
+    if (!open) {
+      box.hidden = true; box.innerHTML = '';
+      $('previewBtn').textContent = '미리보기';
+      return;
+    }
     var c = drawReceipt();
     box.innerHTML = '';
     var img = new Image();
@@ -343,6 +367,10 @@
     box.appendChild(img);
     box.hidden = false;
     $('previewBtn').textContent = '미리보기 닫기';
+  }
+  $('previewBtn').addEventListener('click', function () {
+    setPreview(!previewOpen);
+    saveDraft();
   });
 
   /* ---------- 저장 / 공유 ---------- */
