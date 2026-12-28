@@ -1390,26 +1390,26 @@ window.TICKETZONE_VOUCHER_IMAGES = {
       lines.push(item.qty + '장×' + P.formatWon(price));
     });
     if (cart.length) lines.push('합계 ' + P.formatWon(total));
-    var amt = currentKind === 'purchase' ? amtValue : 0;
+    var amt = amtValue;
     if (amt > 0) lines.push('금액 ' + P.formatWon(amt));
     if (cart.length && amt > 0) {
       lines.push(purchase ? '위 상품권과 금액을 구매 요청합니다.' : '위 상품권과 금액을 판매 요청합니다.');
     } else if (cart.length) {
       lines.push(purchase ? '위 상품권을 구매 요청합니다.' : '위 상품권을 판매 요청합니다.');
     } else if (amt > 0) {
-      lines.push('위 금액으로 상품권 구매를 요청합니다.');
+      lines.push(purchase ? '이 금액으로 상품 구매를 요청합니다.' : '이 금액으로 상품 판매를 요청합니다.');
     }
     lines.push('이름: ');
     return lines.join('\n');
   }
 
-  function hasRequest() { return cart.length > 0 || (currentKind === 'purchase' && amtValue > 0); }
+  function hasRequest() { return cart.length > 0 || amtValue > 0; }
 
   function updateSend() {
     smsText = buildMessage(currentKind);
     if (smsTextArea) smsTextArea.value = smsText;
     if (smsBtn) smsBtn.textContent = currentKind === 'sale' ? '문자로 판매 신청하기' : '문자로 구매 신청하기';
-    if (amtInput) { amtInput.disabled = currentKind === 'sale'; if (amtInput.parentNode) amtInput.parentNode.classList.toggle('is-off', currentKind === 'sale'); }
+    if (amtInput) { amtInput.placeholder = currentKind === 'sale' ? '금액으로 판매 신청' : '금액으로 구매 신청'; }
     if (hasRequest()) {
       smsBtn.setAttribute('href', 'sms:' + SMS_NUMBER + '?body=' + encodeURIComponent(smsText));
       smsBtn.classList.remove('is-disabled');
