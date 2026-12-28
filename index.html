@@ -13,17 +13,17 @@
    그라데이션·그림자·둥근 모서리 없이 선과 여백으로만 나눈다. */
 
 :root{
-  --paper:#efeadd;
-  --sheet:#fffdf6;
-  --ink:#23211b;
-  --soft:#5d574c;
-  --faint:#8a8376;
-  --line:#d8d0bb;
-  --line2:#b4aa93;
-  --green:#1e3d30;
-  --red:#ad2a1a;
-  --blue:#1c4c76;
-  --pick:#f9edc4;
+  --paper:#eef1f5;
+  --sheet:#ffffff;
+  --ink:#14171c;
+  --soft:#4d5560;
+  --faint:#7a8491;
+  --line:#dde3ea;
+  --line2:#b5bec9;
+  --green:#0f2a4a;
+  --red:#c0271d;
+  --blue:#0f2a4a;
+  --pick:#e3ecf8;
   --sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR","Noto Sans KR",sans-serif;
   --serif:"Hahmlet","Nanum Myeongjo","Noto Serif CJK KR","Noto Serif KR","Batang","AppleMyungjo",serif;
 }
@@ -52,19 +52,19 @@ a{color:inherit}
   padding:26px 0 13px;border-bottom:3px solid var(--ink);
 }
 .top h1{
-  grid-area:logo;margin:0;font-family:var(--serif);font-size:52px;font-weight:900;
+  grid-area:logo;margin:0;font-family:"Black Han Sans",var(--serif);font-size:46px;font-weight:400;letter-spacing:-.01em;
   line-height:1;letter-spacing:-.01em;color:var(--green);
 }
 .top .tagline{grid-area:tag;margin:0;font-size:15px;color:var(--soft);line-height:1.45}
 .top .tel{
   grid-area:tail;display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-decoration:none;color:var(--red);line-height:1.12;
-  border:2px solid var(--red);background:#fffdf6;
+  border:2px solid var(--red);background:#ffffff;
   padding:5px 13px 6px;min-height:52px;
 }
 .top .tel span{font-size:11px;font-weight:700;color:var(--red);letter-spacing:.08em}
 .top .tel b{font-size:25px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.top .tel:active{background:#f7e7df}
+.top .tel:active{background:#fceceb}
 
 .lead{
   margin:0;padding:9px 0 0;font-size:13.5px;line-height:1.6;color:var(--soft);
@@ -116,7 +116,7 @@ a{color:inherit}
   border:1px solid var(--line2);border-radius:0;color:var(--ink);
   font-family:inherit;font-size:15.5px;font-weight:600;text-align:left;cursor:pointer;
 }
-.pick-btn:active{background:#f4efe1}
+.pick-btn:active{background:#f1f4f8}
 #pickLabel{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pick-caret{
   flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
@@ -130,7 +130,7 @@ a{color:inherit}
 .pick-panel[hidden]{display:none}
 .pick-group{
   position:sticky;top:0;z-index:1;padding:5px 10px;
-  background:#efe7d2;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);
+  background:#e7edf4;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);
   font-size:12.5px;font-weight:800;color:var(--ink);
 }
 .pick-group:first-child{border-top:0}
@@ -141,14 +141,14 @@ a{color:inherit}
 }
 .pick-opt:last-child{border-bottom:0}
 .pick-opt.on{background:var(--pick);box-shadow:inset 4px 0 0 var(--red)}
-.pick-opt:active{background:#f4efe1}
+.pick-opt:active{background:#f1f4f8}
 
 .qty{display:flex;align-items:center;min-width:0}
 .qty button{
   flex:none;width:42px;height:42px;padding:0;border:1px solid var(--line2);
   background:#fff;font-size:22px;line-height:1;cursor:pointer;
 }
-.qty button:active{background:#e9e2cd}
+.qty button:active{background:#e4eaf2}
 .qty input{
   width:62px;height:42px;padding:0;border:1px solid var(--line2);border-left:0;border-right:0;
   border-radius:0;background:#fff;text-align:center;
@@ -157,10 +157,10 @@ a{color:inherit}
 .qty .unit{margin-left:6px;font-size:13.5px;color:var(--soft)}
 .qty .add-btn{
   margin-left:auto;width:auto;min-width:64px;padding:0 14px;height:42px;
-  background:var(--green);color:#fffdf6;border:1px solid var(--green);
+  background:var(--green);color:#ffffff;border:1px solid var(--green);
   font-size:15px;font-weight:700;letter-spacing:.02em;
 }
-.qty .add-btn:active{background:#163023}
+.qty .add-btn:active{background:#0a1f38}
 
 .step-row{margin-bottom:8px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
@@ -169,7 +169,7 @@ a{color:inherit}
   font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);
   font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;
 }
-.step:active{background:#e9e2cd}
+.step:active{background:#e4eaf2}
 .unit-note{margin:0 0 8px;font-size:12.5px;color:var(--faint);line-height:1.5}
 
 /* 담은 목록 */
@@ -206,10 +206,10 @@ a{color:inherit}
   width:44px;height:44px;padding:0;border:1px solid var(--line2);background:#fff;
   color:var(--red);font-size:12px;font-weight:600;cursor:pointer;
 }
-.ci-del:active{background:#f7e7df}
+.ci-del:active{background:#fceceb}
 
 .cart-empty{
-  margin:0;padding:10px 8px;border:1px dashed var(--line2);background:#fffdf6;
+  margin:0;padding:10px 8px;border:1px dashed var(--line2);background:#ffffff;
   font-size:12.5px;color:var(--faint);text-align:center;line-height:1.55;
 }
 .cart-empty[hidden]{display:none}
@@ -241,19 +241,19 @@ a{color:inherit}
   font-size:13px;font-weight:600;color:var(--soft);cursor:pointer;white-space:nowrap;
 }
 .kind-btn + .kind-btn{border-left:1px solid var(--line2)}
-.kind-btn.on{background:var(--green);color:#fffdf6}
+.kind-btn.on{background:var(--green);color:#ffffff}
 .send-btns{display:flex;column-gap:6px;margin-top:6px}
 .btn-sms{
   flex:1 1 auto;display:flex;align-items:center;justify-content:center;height:44px;
-  background:var(--green);color:#fffdf6;text-decoration:none;
+  background:var(--green);color:#ffffff;text-decoration:none;
   font-size:14.5px;font-weight:700;border:1px solid var(--green);letter-spacing:.01em;
 }
-.btn-sms:active{background:#163023}
+.btn-sms:active{background:#0a1f38}
 .btn-copy{
   display:block;width:100%;height:44px;margin-top:6px;padding:0;border:1px solid var(--line2);background:#fff;
   font-size:13.5px;font-weight:600;cursor:pointer;
 }
-.btn-copy:active{background:#e9e2cd}
+.btn-copy:active{background:#e4eaf2}
 .btn-sms.is-disabled,.btn-copy:disabled{opacity:.4;pointer-events:none}
 .btn-copy:disabled{cursor:default}
 
@@ -281,7 +281,7 @@ a{color:inherit}
 }
 .cat-tab:last-child{border-right:0}
 .cat-tab .n{margin-left:3px;font-size:12px;font-weight:500;opacity:.75}
-.cat-tab.on{background:var(--green);color:#fffdf6}
+.cat-tab.on{background:var(--green);color:#ffffff}
 
 .find-row{display:flex;align-items:center;column-gap:8px;margin:0 0 9px}
 #find{
@@ -292,7 +292,7 @@ a{color:inherit}
 #find::-webkit-search-cancel-button{-webkit-appearance:none}
 #findClear{
   flex:none;height:42px;padding:0 12px;border:1px solid var(--line2);
-  background:#f4efe1;border-radius:0;font-size:14px;cursor:pointer;
+  background:#f1f4f8;border-radius:0;font-size:14px;cursor:pointer;
 }
 #findClear[hidden]{display:none}
 .count{flex:none;font-size:13px;color:var(--faint);white-space:nowrap}
@@ -303,7 +303,7 @@ a{color:inherit}
 }
 .price-table thead th{
   position:sticky;top:0;z-index:2;
-  background:var(--green);color:#fffdf6;
+  background:var(--green);color:#ffffff;
   font-size:14px;font-weight:700;letter-spacing:.02em;
   padding:9px 12px 8px;
 }
@@ -311,14 +311,14 @@ a{color:inherit}
 .price-table th:nth-child(2),.price-table th:nth-child(3){width:23%;text-align:right}
 .price-table td{padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 .price-table tbody tr.row{cursor:pointer}
-.price-table tbody tr.row:hover{background:#f6f0df}
+.price-table tbody tr.row:hover{background:#f4f7fa}
 .price-table tbody tr.row.on{background:var(--pick)}
 .price-table tbody tr.row.on td:first-child{box-shadow:inset 4px 0 0 var(--red)}
-.price-table tbody tr.row:focus-within{background:#f3ecd7}
+.price-table tbody tr.row:focus-within{background:#f0f4f9}
 
 .price-table .group-row th{
   position:static;z-index:auto;text-align:left;
-  background:#efe7d2;color:var(--ink);
+  background:#e7edf4;color:var(--ink);
   font-size:13.5px;font-weight:800;letter-spacing:-.01em;
   padding:7px 10px;border-top:2px solid var(--green);border-bottom:1px solid var(--line2);
 }
@@ -333,7 +333,7 @@ a{color:inherit}
   flex:none;display:block;width:46px;height:32px;object-fit:contain;
   background:#fff;border:1px solid var(--line);
 }
-.row-thumb.empty{background:#f7f2e4;border-style:dashed}
+.row-thumb.empty{background:#f4f7fa;border-style:dashed}
 .name-text{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 
 .c-price{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
