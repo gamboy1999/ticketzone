@@ -466,6 +466,22 @@ a{color:inherit}
   .row-thumb{width:34px;height:26px}
 }
 
+/* ---------- 맨 위로 버튼 (아래로 내렸을 때만 뜸) ---------- */
+.to-top{
+  position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  height:44px;padding:0 14px;border:1px solid var(--green);
+  background:var(--green);color:#ffffff;font-family:var(--sans);
+  font-size:13.5px;font-weight:700;letter-spacing:.02em;cursor:pointer;
+  box-shadow:0 4px 14px rgba(15,42,74,.22);
+}
+.to-top[hidden]{display:none}
+.to-top:active{background:#0a1f38}
+.to-top-arrow{font-size:16px;line-height:1;font-weight:700}
+@media (min-width:1100px){
+  .to-top{right:calc((100vw - 1020px) / 2 - 8px)}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -629,6 +645,8 @@ a{color:inherit}
   </footer>
 
 </div>
+
+<button type="button" class="to-top" id="toTop" aria-label="맨 위로 가기" hidden><span class="to-top-arrow" aria-hidden="true">↑</span>맨 위로</button>
 
 <script>
 /* 티켓존 시세 데이터 — 손으로 고치지 말 것.
@@ -1573,6 +1591,21 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   if (initial) setPick(initial);
   applyFilter();
   renderCart();
+
+  /* ---------- 맨 위로 버튼 ---------- */
+  var toTop = $('toTop');
+  if (toTop) {
+    var syncToTop = function () {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      toTop.hidden = y < 360;
+    };
+    window.addEventListener('scroll', syncToTop, { passive: true });
+    toTop.addEventListener('click', function () {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch (err) { window.scrollTo(0, 0); }
+    });
+    syncToTop();
+  }
 })();
 
 </script>
