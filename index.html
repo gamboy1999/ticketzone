@@ -184,7 +184,12 @@ a{color:inherit}
   font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;
 }
 .step:active{background:#e4eaf2}
-.unit-note{margin:0 0 10px 66px;display:flex;flex-wrap:wrap;align-items:stretch;gap:5px 6px;line-height:1.3}
+.amt{display:flex;align-items:center;min-width:0}
+.amt input{flex:1 1 auto;min-width:0;height:42px;padding:0 10px;border:1px solid var(--line2);border-radius:0;background:#fff;text-align:right;font-family:inherit;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.amt .unit{margin-left:6px;font-size:13.5px;color:var(--soft)}
+.amt.is-off{opacity:.45}
+.amt input:disabled{background:#f1f4f8;color:var(--soft)}
+.unit-note{margin:0 0 8px 66px;display:flex;flex-wrap:wrap;align-items:stretch;gap:5px 6px;line-height:1.3}
 .un-chip{flex:1 0 100%;min-width:0;display:flex;flex-wrap:nowrap;align-items:baseline;gap:0 6px;padding:5px 8px;border:1px solid var(--line);background:#f8fafd}
 .un-k{flex:0 0 auto;margin-right:auto;font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .un-amt{flex:0 0 auto;text-align:right;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
@@ -419,6 +424,7 @@ a{color:inherit}
   .unit-note{margin:0 0 8px 60px;gap:5px}
   .un-chip{padding:4px 7px;gap:0 5px}
   .un-amt{font-size:13px}
+  .amt input{height:42px;font-size:16px}
 
   .cart-list{max-height:196px}
   .out-row{padding:5px 9px}
@@ -552,6 +558,14 @@ a{color:inherit}
 
           <p class="unit-note" id="unitNote"><span class="un-chip un-pay"><span class="un-k">살 때</span><b class="un-amt">96,900원</b><span class="un-rate">3.1%</span></span><span class="un-chip un-get"><span class="un-k">팔 때</span><b class="un-amt">96,300원</b><span class="un-rate">3.7%</span></span></p>
 
+          <div class="frow amt-row">
+            <label class="flabel" for="amtInput">금액</label>
+            <div class="amt">
+              <input id="amtInput" type="text" inputmode="numeric" autocomplete="off" placeholder="금액으로 신청">
+              <span class="unit">원</span>
+            </div>
+          </div>
+
           <div class="cart" id="cart">
             <div class="cart-head">
               <h3>담은 상품권 <span class="cart-count" id="cartCount">0종</span></h3>
@@ -584,7 +598,7 @@ a{color:inherit}
                 <button type="button" class="kind-btn" id="kindSale" data-kind="sale" aria-pressed="false">팔 때 (판매)</button>
               </div>
               <div class="send-btns">
-                <a class="btn-sms" id="smsBtn" href="sms:01092111999">문자로 보내기</a>
+                <a class="btn-sms" id="smsBtn" href="sms:01092111999">문자로 구매 신청하기</a>
               </div>
               <div class="sms-text-wrap" id="smsTextWrap" hidden>
                 <label class="sms-text-label" for="smsText">문자에 넣을 내용 (복사 버튼을 누르세요)</label>
@@ -982,6 +996,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   var copyBtn = $('copyBtn');
   var smsTextWrap = $('smsTextWrap');
   var smsTextArea = $('smsText');
+  var amtInput = $('amtInput');
   var kindButtons = document.querySelectorAll('.kind-btn');
 
   var byIdx = {};
@@ -993,6 +1008,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   var currentTab = 'all';
   var currentKind = 'purchase'; // purchase = 살 때(구매), sale = 팔 때(판매)
   var smsText = '';
+  var amtValue = 0;
   var copyTimer = null;
   /* Pickle 앱(안드로이드) 화면에서만 true. 홈페이지 빌드(build_web.py)는 false로 바꿔 넣는다. */
   var SMS_FALLBACK = false;
@@ -1373,16 +1389,28 @@ window.TICKETZONE_VOUCHER_IMAGES = {
       lines.push(row.name);
       lines.push(item.qty + '장×' + P.formatWon(price));
     });
-    lines.push('합계 ' + P.formatWon(total));
-    lines.push(purchase ? '위 상품권을 구매 요청합니다.' : '위 상품권을 판매 요청합니다.');
+    if (cart.length) lines.push('합계 ' + P.formatWon(total));
+    var amt = currentKind === 'purchase' ? amtValue : 0;
+    if (amt > 0) lines.push('금액 ' + P.formatWon(amt));
+    if (cart.length && amt > 0) {
+      lines.push(purchase ? '위 상품권과 금액을 구매 요청합니다.' : '위 상품권과 금액을 판매 요청합니다.');
+    } else if (cart.length) {
+      lines.push(purchase ? '위 상품권을 구매 요청합니다.' : '위 상품권을 판매 요청합니다.');
+    } else if (amt > 0) {
+      lines.push('위 금액으로 상품권 구매를 요청합니다.');
+    }
     lines.push('이름: ');
     return lines.join('\n');
   }
 
+  function hasRequest() { return cart.length > 0 || (currentKind === 'purchase' && amtValue > 0); }
+
   function updateSend() {
     smsText = buildMessage(currentKind);
     if (smsTextArea) smsTextArea.value = smsText;
-    if (cart.length) {
+    if (smsBtn) smsBtn.textContent = currentKind === 'sale' ? '문자로 판매 신청하기' : '문자로 구매 신청하기';
+    if (amtInput) { amtInput.disabled = currentKind === 'sale'; if (amtInput.parentNode) amtInput.parentNode.classList.toggle('is-off', currentKind === 'sale'); }
+    if (hasRequest()) {
       smsBtn.setAttribute('href', 'sms:' + SMS_NUMBER + '?body=' + encodeURIComponent(smsText));
       smsBtn.classList.remove('is-disabled');
       smsBtn.removeAttribute('aria-disabled');
@@ -1396,10 +1424,21 @@ window.TICKETZONE_VOUCHER_IMAGES = {
     }
   }
 
+  /* 금액으로 신청: 숫자만 받아 세 자리마다 쉼표를 찍는다 */
+  function readAmt() { return parseInt(String(amtInput.value).replace(/[^0-9]/g, ''), 10) || 0; }
+  if (amtInput) {
+    amtInput.addEventListener('input', function () {
+      var digits = String(amtInput.value).replace(/[^0-9]/g, '').slice(0, 10);
+      amtValue = digits ? parseInt(digits, 10) : 0;
+      amtInput.value = digits ? P.formatNumber(amtValue) : '';
+      updateSend();
+    });
+  }
+
   /* 안드로이드 Pickle 화면에서는 sms: 링크가 열리지 않고, 클립보드도 막혀 있다.
      그래서 문자·복사 버튼을 누르면 넣을 내용을 읽을 수 있는 칸도 함께 펼쳐 보여 준다. */
   function showSmsText(select) {
-    if (!SMS_FALLBACK || !cart.length || !smsTextWrap) return;
+    if (!SMS_FALLBACK || !hasRequest() || !smsTextWrap) return;
     smsTextWrap.hidden = false;
     smsTextArea.value = smsText;
     if (select) {
@@ -1413,7 +1452,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   }
 
   smsBtn.addEventListener('click', function (e) {
-    if (!cart.length) { e.preventDefault(); return; }
+    if (!hasRequest()) { e.preventDefault(); return; }
     showSmsText(false);
   });
 
@@ -1444,7 +1483,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   }
 
   copyBtn.addEventListener('click', function () {
-    if (!cart.length) return;
+    if (!hasRequest()) return;
     showSmsText(true);
     var done = function () {
       copyBtn.textContent = '복사됨';
