@@ -1319,7 +1319,8 @@ window.TICKETZONE_VOUCHER_IMAGES = {
       var price = purchase ? u.sell : u.buy;
       var amount = price * item.qty;
       total += amount;
-      lines.push(row.name + ' ' + item.qty + '장 × ' + P.formatWon(price));
+      lines.push(row.name);
+      lines.push(item.qty + '장×' + P.formatWon(price));
     });
     lines.push((purchase ? '내가 지불해야 할 금액 ' : '내가 받을 금액 ') + P.formatWon(total));
     lines.push(purchase ? '위 상품권을 구매 요청합니다.' : '위 상품권을 판매 요청합니다.');
