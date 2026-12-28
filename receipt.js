@@ -397,7 +397,7 @@
   });
 
   $('newBtn').addEventListener('click', function () {
-    if (!window.confirm('처음으로 돌아갈까요? 지금 내용은 지워집니다.')) return;
+    if (!window.confirm('새 인수증을 쓸까요? 지금 내용은 지워집니다.')) return;
     try { localStorage.removeItem(DKEY); } catch (e) {}
     $('when').value = localNow();
     $('name').value = ''; $('tel').value = '';
