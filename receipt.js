@@ -147,7 +147,7 @@
     });
     var total = rows.reduce(function (s, r) { return s + r.amt; }, 0);
 
-    var H = 660 + rows.length * 150 + 240;
+    var H = 730 + rows.length * 150 + 240;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var g = c.getContext('2d');
@@ -215,12 +215,13 @@
     g.textAlign = 'left';
     y += 86;
 
-    g.fillStyle = '#f4f7fb'; g.fillRect(x0, y, x1 - x0, 76);
+    g.fillStyle = '#f4f7fb'; g.fillRect(x0, y, x1 - x0, 148);
     g.fillStyle = '#14171c';
-    g.font = '500 26px "Noto Sans KR", sans-serif';
-    g.fillText('위 상품권을 정확히 받았으며, 이후 발생하는 분실에', x0 + 20, y + 32);
-    g.fillText('대하여 이의를 제기하지 않겠습니다.', x0 + 20, y + 64);
-    y += 120;
+    g.font = '500 25px "Noto Sans KR", sans-serif';
+    g.fillText('위 기재된 상품권을 정히 수령(인수)하였음을 확인합니다.', x0 + 20, y + 40);
+    g.fillText('본 상품권의 수령 이후 발생하는 분실, 훼손 및 부정 사용으로', x0 + 20, y + 82);
+    g.fillText('인한 모든 민·형사상의 책임은 인수자 본인에게 있음을 확인합니다.', x0 + 20, y + 124);
+    y += 190;
 
     g.fillStyle = '#4d5560';
     g.font = '600 26px "Noto Sans KR", sans-serif';
