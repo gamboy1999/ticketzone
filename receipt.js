@@ -147,7 +147,7 @@
     });
     var total = rows.reduce(function (s, r) { return s + r.amt; }, 0);
 
-    var H = 730 + rows.length * 150 + 340;
+    var H = 730 + rows.length * 150 + 310;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var g = c.getContext('2d');
@@ -244,7 +244,6 @@
     g.font = '400 21px "Noto Sans KR", sans-serif';
     g.fillText('상호 티켓존 · 대표 이승환 · 사업자등록번호 284-95-01597', x0, y);
     g.fillText('경기도 부천시 원미구 길주로 252, 1811호 (중동, 금광베네시타)', x0, y + 34);
-    g.fillText('업태 서비스업 · 종목 상품권매매 전자상거래', x0, y + 68);
     return c;
   }
 
