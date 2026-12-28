@@ -59,13 +59,24 @@
       '<select class="kind">' + OPTS + '</select>' +
       '<div class="itembar"><span class="lb">수량</span>' +
       '<input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '">' +
-      '<span class="amt">0원</span></div>';
+      '<span class="amt">0원</span>' +
+      '<button type="button" class="del" aria-label="삭제">✕</button></div>';
     var sel = it.querySelector('.kind');
     if (kindName) sel.value = kindName;
     sel.addEventListener('change', function () { recalc(); saveDraft(); });
     it.addEventListener('input', function () { recalc(); saveDraft(); });
+    it.querySelector('.del').addEventListener('click', function () {
+      it.parentNode.removeChild(it);
+      syncDel(); recalc(); saveDraft();
+    });
     tbody.appendChild(it);
-    recalc();
+    syncDel(); recalc();
+  }
+  function syncDel() {
+    var items = tbody.querySelectorAll('.item');
+    Array.prototype.forEach.call(items, function (x) {
+      x.querySelector('.del').style.visibility = items.length > 1 ? 'visible' : 'hidden';
+    });
   }
   $('addRow').addEventListener('click', function () { addRow('', '1'); saveDraft(); });
   ['when', 'name', 'tel'].forEach(function (id) {
@@ -158,7 +169,7 @@
   fitCanvas();
 
   /* ---------- 단계 이동 ---------- */
-  var step = 1, LAST = 4, restored = false;
+  var step = 1, LAST = 4, restored = false, loaded = false;
   var sts = document.querySelectorAll('#steps .st');
   var secs = document.querySelectorAll('.step');
   function go(n) {
@@ -176,9 +187,8 @@
     $('next').hidden = n === LAST;
     window.scrollTo(0, 0);
     if (n === 3) fitCanvas();
-    if (typeof saveDraft === 'function') saveDraft();
     if (n !== LAST) setPreview(false);
-    if (restored) saveDraft();
+    if (loaded) saveDraft();
   }
   $('next').addEventListener('click', function () { go(step + 1); });
   $('prev').addEventListener('click', function () { go(step - 1); });
@@ -228,7 +238,7 @@
     if (d.prev && d.step === LAST) setPreview(true);
   }
   restoreDraft();
-  restored = true;
+  restored = true; loaded = true; saveDraft();
 
 
   /* ---------- 이미지 만들기 ---------- */
