@@ -252,12 +252,22 @@
     return '티켓존_상품권_인수증_' + ($('when').value || '').replace(/[-T:]/g, '').slice(0, 12) + '.png';
   }
 
+  function dataURLtoBlob(dataUrl) {
+    var a = dataUrl.split(','), mime = a[0].match(/:(.*?);/)[1];
+    var bin = atob(a[1]), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
   $('save').addEventListener('click', function () {
     var c = drawReceipt();
-    var url = c.toDataURL('image/png');
+    var blob = dataURLtoBlob(c.toDataURL('image/png'));
+    var name = fileName();
+    var objUrl = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    a.href = url; a.download = fileName();
+    a.href = objUrl; a.download = name; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(objUrl); }, 60000);
   });
 
   $('share').addEventListener('click', function () {
