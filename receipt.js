@@ -62,12 +62,16 @@
       '<span class="amt">0원</span></div>';
     var sel = it.querySelector('.kind');
     if (kindName) sel.value = kindName;
-    sel.addEventListener('change', recalc);
-    it.addEventListener('input', recalc);
+    sel.addEventListener('change', function () { recalc(); saveDraft(); });
+    it.addEventListener('input', function () { recalc(); saveDraft(); });
     tbody.appendChild(it);
     recalc();
   }
-  $('addRow').addEventListener('click', function () { addRow('', '1'); });
+  $('addRow').addEventListener('click', function () { addRow('', '1'); saveDraft(); });
+  ['when', 'name', 'tel'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('input', saveDraft);
+  });
   var def = PRICES.filter(function (r) { return r.goodsIdx === 26; })[0];
   addRow(def ? def.name : '', '1');
 
@@ -76,14 +80,15 @@
   var ctx = cv.getContext('2d');
   var hint = $('sighint');
   var signed = false;
+  var sigData = '';
   var drawing = false;
   var last = null;
 
   function fitCanvas() {
     var r = cv.parentNode.getBoundingClientRect();
     var dpr = window.devicePixelRatio || 1;
-    var data = null;
-    if (signed) { try { data = cv.toDataURL(); } catch (e) {} }
+    var data = sigData;
+    if (!data && signed) { try { data = cv.toDataURL(); } catch (e) {} }
     cv.width = Math.round(r.width * dpr);
     cv.height = Math.round(r.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -114,21 +119,25 @@
     ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     last = p;
   });
-  function stop() { drawing = false; last = null; }
+  function stop() {
+    if (drawing && signed) { try { sigData = cv.toDataURL(); } catch (e) {} saveDraft(); }
+    drawing = false; last = null;
+  }
   cv.addEventListener('pointerup', stop);
   cv.addEventListener('pointercancel', stop);
   cv.addEventListener('pointerleave', stop);
 
   $('clearSig').addEventListener('click', function () {
     ctx.clearRect(0, 0, cv.width, cv.height);
-    signed = false; hint.style.display = '';
+    signed = false; sigData = ''; hint.style.display = '';
+    saveDraft();
   });
 
   window.addEventListener('resize', fitCanvas);
   fitCanvas();
 
   /* ---------- 단계 이동 ---------- */
-  var step = 1, LAST = 4;
+  var step = 1, LAST = 4, restored = false;
   var sts = document.querySelectorAll('#steps .st');
   var secs = document.querySelectorAll('.step');
   function go(n) {
@@ -146,11 +155,59 @@
     $('next').hidden = n === LAST;
     window.scrollTo(0, 0);
     if (n === 3) fitCanvas();
-    if (n !== LAST) $('preview').hidden = true;
+    if (typeof saveDraft === 'function') saveDraft();
+    if (n !== LAST) {
+      $('preview').hidden = true;
+      $('preview').innerHTML = '';
+      $('previewBtn').textContent = '미리보기';
+    }
+    if (restored) saveDraft();
   }
   $('next').addEventListener('click', function () { go(step + 1); });
   $('prev').addEventListener('click', function () { go(step - 1); });
   go(1);
+
+  /* ---------- 임시 저장(새로고침해도 유지) ---------- */
+  var DKEY = 'ticketzone.receipt.draft.v1';
+  function saveDraft() {
+    try {
+      var items = Array.prototype.map.call(tbody.querySelectorAll('.item'), function (it) {
+        return { kind: it.querySelector('.kind').value, qty: it.querySelector('.qty').value };
+      });
+      localStorage.setItem(DKEY, JSON.stringify({
+        when: $('when').value, name: $('name').value, tel: $('tel').value,
+        items: items, sig: sigData, step: step
+      }));
+    } catch (e) {}
+  }
+  function restoreDraft() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(DKEY) || 'null'); } catch (e) {}
+    if (!d) return;
+    if (d.when) $('when').value = d.when;
+    if (d.name) $('name').value = d.name;
+    if (d.tel) $('tel').value = d.tel;
+    if (d.items && d.items.length) {
+      tbody.innerHTML = '';
+      d.items.forEach(function (r) { addRow(r.kind || '', r.qty || '1'); });
+    }
+    if (d.sig) {
+      sigData = d.sig; signed = true; hint.style.display = 'none';
+      var img = new Image();
+      img.onload = function () {
+        var r = cv.parentNode.getBoundingClientRect();
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        ctx.restore();
+      };
+      img.src = d.sig;
+    }
+    if (d.step) go(d.step);
+    recalc();
+  }
+  restoreDraft();
+  restored = true;
 
 
   /* ---------- 이미지 만들기 ---------- */
