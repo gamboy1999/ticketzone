@@ -182,6 +182,9 @@
   }
   $('next').addEventListener('click', function () { go(step + 1); });
   $('prev').addEventListener('click', function () { go(step - 1); });
+  Array.prototype.forEach.call(sts, function (s) {
+    s.addEventListener('click', function () { go(Number(s.getAttribute('data-s'))); });
+  });
   go(1);
 
   /* ---------- 임시 저장(새로고침해도 유지) ---------- */
