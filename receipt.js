@@ -376,8 +376,9 @@
 
   function fileName() {
     var nm = ($('name').value || '').trim().replace(/[\\/:*?"<>|]+/g, '');
-    var dt = ($('when').value || '').replace(/[-T:]/g, '').slice(0, 12);
-    return '티켓존_상품권_인수증_' + (nm ? nm + '_' : '') + dt + '.png';
+    var m = ($('when').value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    var dt = m ? m[1] + '.' + m[2] + '.' + m[3] : '';
+    return (nm || '티켓존') + '_' + (dt || '인수증') + '.png';
   }
 
   function dataURLtoBlob(dataUrl) {
