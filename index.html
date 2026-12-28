@@ -1307,12 +1307,15 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   }
 
   /* ---------- 문자 내역 ---------- */
+  /* 단문(90바이트)에 들어가도록 이름에서 '상품권'과 괄호를 줄인다 */
+  function shortName(name) {
+    return String(name).replace(/상품권/g, '').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
   function buildMessage(kind) {
     var purchase = kind === 'purchase';
     var lines = [];
-    lines.push(purchase
-      ? '[티켓존·구매] 티켓존 상품권 구매 요청합니다.'
-      : '[티켓존·판매] 티켓존 상품권 판매 요청합니다.');
+    lines.push(purchase ? '[티켓존 구매]' : '[티켓존 판매]');
     var total = 0;
     cart.forEach(function (item) {
       var row = byIdx[String(item.goodsIdx)];
@@ -1321,11 +1324,10 @@ window.TICKETZONE_VOUCHER_IMAGES = {
       var price = purchase ? u.sell : u.buy;
       var amount = price * item.qty;
       total += amount;
-      lines.push('· ' + row.name + ' — 단가 ' + P.formatWon(price) + ' × ' + item.qty + '장 = ' + P.formatWon(amount));
+      lines.push(shortName(row.name) + ' ' + item.qty + '장 단가 ' + P.formatWon(price) + '×' + item.qty + ' = ' + P.formatWon(amount));
     });
-    lines.push((purchase ? '내가 지불해야 할 금액 ' : '내가 받을 금액 ') + P.formatWon(total));
-    lines.push(purchase ? '위 상품권을 구매 요청합니다.' : '위 상품권을 판매 요청합니다.');
-    lines.push('(성함: )');
+    if (cart.length > 1) lines.push('합계 ' + P.formatWon(total));
+    lines.push('성함: ');
     return lines.join('\n');
   }
 
