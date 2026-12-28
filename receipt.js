@@ -248,11 +248,22 @@
     return new File([u], name, { type: mime });
   }
 
+  function fileName() {
+    return '티켓존_상품권_인수증_' + ($('when').value || '').replace(/[-T:]/g, '').slice(0, 12) + '.png';
+  }
+
   $('save').addEventListener('click', function () {
     var c = drawReceipt();
-    var name = '티켓존_상품권_인수증_' + $('when').value.replace(/[-T:]/g, '').slice(0, 12) + '.png';
     var url = c.toDataURL('image/png');
+    var a = document.createElement('a');
+    a.href = url; a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+  });
 
+  $('share').addEventListener('click', function () {
+    var c = drawReceipt();
+    var url = c.toDataURL('image/png');
+    var name = fileName();
     if (navigator.canShare) {
       try {
         var file = dataURLtoFile(url, name);
@@ -266,4 +277,5 @@
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
   });
+
 })();

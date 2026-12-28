@@ -107,12 +107,15 @@ input:focus{outline:2px solid var(--navy);outline-offset:-1px}
   </section>
 
   <div class="actions">
-    <button class="btn primary" id="save" type="button">이미지로 저장·공유</button>
+    <button class="btn primary" id="save" type="button">이미지로 저장</button>
   </div>
-  <p class="note">인수증 이미지는 휴대폰 갤러리에 저장되거나 카카오톡·문자로 바로 보낼 수 있습니다.</p>
+  <div class="actions" style="margin-top:10px">
+    <button class="btn" id="share" type="button">카톡·문자로 보내기</button>
+  </div>
+  <p class="note">저장하면 휴대폰 갤러리에 이미지로 들어갑니다. 공유 버튼은 카카오톡·문자로 바로 보낼 때 쓰세요.</p>
 </div>
 
 <script src="prices-data.js"></script>
-<script src="receipt.js?v=3"></script>
+<script src="receipt.js?v=4"></script>
 </body>
 </html>
