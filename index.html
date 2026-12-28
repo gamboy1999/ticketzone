@@ -290,7 +290,9 @@ a{color:inherit}
 /* ---------- 시세표 ---------- */
 .prices{margin-top:34px}
 .notes{margin:0 0 12px;font-size:13.5px;color:var(--soft);line-height:1.65}
-.notes p{margin:0}
+.notes p{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.4em}
+.note-mk{grid-column:1}
+.note-tx{grid-column:2}
 .notes b{font-weight:700;color:var(--ink)}
 
 .cat-tabs{
@@ -602,8 +604,8 @@ a{color:inherit}
       </div>
 
       <div class="notes">
-        <p>※ 매입가는 상품권을 <b>파실 때</b> 받으실 금액<br>판매가는 <b>사실 때</b> 지불하실 금액입니다.</p>
-        <p>※ 괄호 안은 액면가 대비 할인율입니다.<br>시세는 수시로 변동되니 거래 전에 전화로 확인해 주세요.</p>
+        <p><span class="note-mk">※</span><span class="note-tx">매입가는 상품권을 <b>파실 때</b> 받으실 금액<br>판매가는 <b>사실 때</b> 지불하실 금액입니다.</span></p>
+        <p><span class="note-mk">※</span><span class="note-tx">괄호 안은 액면가 대비 할인율입니다.<br>시세는 수시로 변동되니 거래 전에 전화로 확인해 주세요.</span></p>
       </div>
 
       <div class="cat-tabs" id="catTabs" role="tablist" aria-label="상품권 분류"></div>
