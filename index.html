@@ -93,10 +93,6 @@ a{color:inherit}
 }
 .sec-desc,.asof{margin:0;font-size:13.5px;color:var(--faint);font-weight:400}
 .asof{margin-left:auto;font-size:12.5px;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.asof{display:flex;align-items:center;gap:8px}
-.refresh{font:inherit;font-size:12px;line-height:1;color:var(--green);background:var(--sheet);border:1px solid var(--line2);border-radius:7px;padding:8px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
-.refresh:active{background:var(--line)}
-.refresh:disabled{color:var(--faint);opacity:.65}
 
 /* ---------- 계산기 ---------- */
 .calc{margin-top:16px}
@@ -572,7 +568,7 @@ a{color:inherit}
     <section class="prices" id="prices" aria-labelledby="prices-title">
       <div class="sec-head">
         <h2 id="prices-title">상품권 시세</h2>
-        <p class="asof"><span id="asof">업데이트됨</span><button type="button" class="refresh" id="refreshBtn">시세 업데이트</button></p>
+        <p class="asof"><span id="asof">업데이트됨</span></p>
       </div>
 
       <div class="notes">
@@ -1530,31 +1526,6 @@ window.TICKETZONE_VOUCHER_IMAGES = {
     asof.textContent = fm
       ? '업데이트됨 ' + fm[1] + '.' + fm[2] + '.' + fm[3] + ' ' + fm[4] + ':' + fm[5]
       : '업데이트됨';
-  }
-
-  /* ---------- 시세 업데이트 버튼 ---------- */
-  var refreshBtn = $('refreshBtn');
-  if (refreshBtn) {
-    refreshBtn.addEventListener('click', function () {
-      if (refreshBtn.disabled) return;
-      refreshBtn.disabled = true;
-      refreshBtn.textContent = '확인 중';
-      fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
-        .then(function (t) {
-          var m = /"fetched_at"\s*:\s*"([^"]+)"/.exec(t);
-          if (m && m[1] && m[1] !== (data.fetched_at || '')) {
-            location.replace(location.pathname + '?u=' + Date.now());
-            return;
-          }
-          refreshBtn.textContent = '최신 시세';
-          setTimeout(function () { refreshBtn.textContent = '시세 업데이트'; refreshBtn.disabled = false; }, 1400);
-        })
-        .catch(function () {
-          refreshBtn.textContent = '최신 시세';
-          setTimeout(function () { refreshBtn.textContent = '시세 업데이트'; refreshBtn.disabled = false; }, 1400);
-        });
-    });
   }
 
   /* ---------- 처음 상태 ---------- */
