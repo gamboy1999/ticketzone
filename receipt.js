@@ -127,6 +127,32 @@
   window.addEventListener('resize', fitCanvas);
   fitCanvas();
 
+  /* ---------- 단계 이동 ---------- */
+  var step = 1, LAST = 4;
+  var sts = document.querySelectorAll('#steps .st');
+  var secs = document.querySelectorAll('.step');
+  function go(n) {
+    if (n < 1) n = 1;
+    if (n > LAST) n = LAST;
+    step = n;
+    Array.prototype.forEach.call(secs, function (s) {
+      s.hidden = Number(s.getAttribute('data-step')) !== n;
+    });
+    Array.prototype.forEach.call(sts, function (s) {
+      var k = Number(s.getAttribute('data-s'));
+      s.className = 'st' + (k === n ? ' on' : (k < n ? ' done' : ''));
+    });
+    $('prev').hidden = n === 1;
+    $('next').hidden = n === LAST;
+    window.scrollTo(0, 0);
+    if (n === 3) fitCanvas();
+    if (n !== LAST) $('preview').hidden = true;
+  }
+  $('next').addEventListener('click', function () { go(step + 1); });
+  $('prev').addEventListener('click', function () { go(step - 1); });
+  go(1);
+
+
   /* ---------- 이미지 만들기 ---------- */
   function fmtWhen() {
     var v = $('when').value;
@@ -230,8 +256,10 @@
     g.strokeStyle = '#14171c'; g.lineWidth = 2;
     g.strokeRect(x0, y, 420, 170);
     if (signed) {
-      var sc = cv.getBoundingClientRect();
-      g.drawImage(cv, x0 + 10, y + 10, 400, 150);
+      var bw = 400, bh = 150, ar = cv.width / cv.height;
+      var dw = bw, dh = bw / ar;
+      if (dh > bh) { dh = bh; dw = bh * ar; }
+      g.drawImage(cv, x0 + 10 + (bw - dw) / 2, y + 10 + (bh - dh) / 2, dw, dh);
     }
     g.fillStyle = '#7a8491';
     g.font = '400 22px "Noto Sans KR", sans-serif';
@@ -246,6 +274,19 @@
     g.fillText('경기도 부천시 원미구 길주로 252, 1811호 (중동, 금광베네스타)', x0, y + 34);
     return c;
   }
+
+  $('previewBtn').addEventListener('click', function () {
+    var box = $('preview');
+    if (!box.hidden) { box.hidden = true; $('previewBtn').textContent = '미리보기'; return; }
+    var c = drawReceipt();
+    box.innerHTML = '';
+    var img = new Image();
+    img.src = c.toDataURL('image/png');
+    img.alt = '인수증 미리보기';
+    box.appendChild(img);
+    box.hidden = false;
+    $('previewBtn').textContent = '미리보기 닫기';
+  });
 
   /* ---------- 저장 / 공유 ---------- */
   function dataURLtoFile(dataUrl, name) {
