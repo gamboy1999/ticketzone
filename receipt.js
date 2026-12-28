@@ -20,7 +20,12 @@
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   }
-  function faceOf(name) {
+  function faceOf(sel) {
+    if (!sel) return '';
+    var o = sel.options[sel.selectedIndex];
+    return (o && o.dataset.face) || '';
+  }
+  function faceFromName(name) {
     var m = String(name).match(/([0-9][0-9,]*)\s*(만|천)?\s*원/);
     if (!m) return '';
     var n = parseInt(m[1].replace(/,/g, ''), 10) || 0;
@@ -29,7 +34,7 @@
     return String(n);
   }
   var OPTS = '<option value="">권종 선택</option>' + PRICES.map(function (r) {
-    return '<option value="' + esc(r.name) + '" data-face="' + faceOf(r.name) + '">' + esc(r.name) + '</option>';
+    return '<option value="' + esc(r.name) + '" data-face="' + faceFromName(r.name) + '">' + esc(r.name) + '</option>';
   }).join('');
 
   function won(n) { return (n || 0).toLocaleString('ko-KR') + '원'; }
@@ -37,8 +42,8 @@
 
   function recalc() {
     var total = 0;
-    Array.prototype.forEach.call(tbody.querySelectorAll('.item'), function (it) {
-      var face = num(it.querySelector('.face').value);
+    Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (it) {
+      var face = num(faceOf(it.querySelector('.kind')));
       var qty = num(it.querySelector('.qty').value);
       var amt = face * qty;
       it.querySelector('.amt').textContent = won(amt);
@@ -48,25 +53,16 @@
   }
 
   function addRow(kindName, qty) {
-    var it = document.createElement('div');
-    it.className = 'item';
-    it.innerHTML =
-      '<select class="kind">' + OPTS + '</select>' +
-      '<input class="face" type="hidden">' +
-      '<div class="itembar"><label>수량</label>' +
-      '<input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '">' +
-      '<span class="amt">0원</span></div>';
-    var sel = it.querySelector('.kind');
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><select class="kind">' + OPTS + '</select></td>' +
+      '<td><input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '"></td>' +
+      '<td class="num amt">0원</td>';
+    var sel = tr.querySelector('.kind');
     if (kindName) sel.value = kindName;
-    var opt = sel.options[sel.selectedIndex];
-    it.querySelector('.face').value = (opt && opt.dataset.face) || '';
-    sel.addEventListener('change', function () {
-      var o = sel.options[sel.selectedIndex];
-      it.querySelector('.face').value = (o && o.dataset.face) || '';
-      recalc();
-    });
-    it.addEventListener('input', recalc);
-    tbody.appendChild(it);
+    sel.addEventListener('change', recalc);
+    tr.addEventListener('input', recalc);
+    tbody.appendChild(tr);
     recalc();
   }
   $('addRow').addEventListener('click', function () { addRow('', '1'); });
@@ -141,9 +137,9 @@
   function drawReceipt() {
     var W = 1080;
     var rows = [];
-    Array.prototype.forEach.call(tbody.querySelectorAll('.item'), function (tr) {
+    Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (tr) {
       var kind = tr.querySelector('.kind').value.trim() || '상품권';
-      var face = num(tr.querySelector('.face').value);
+      var face = num(faceOf(tr.querySelector('.kind')));
       var qty = num(tr.querySelector('.qty').value);
       if (face > 0 && qty > 0) rows.push({ kind: kind, face: face, qty: qty, amt: face * qty });
     });
