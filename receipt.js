@@ -1,0 +1,271 @@
+/* 티켓존 상품권 인수증 — 입력, 서명, 이미지 저장·공유 */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 인수 일시 기본값: 지금 ---------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function localNow() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  $('when').value = localNow();
+
+  /* ---------- 상품권 줄 ---------- */
+  var tbody = $('tbody');
+  var PRICES = (window.TICKETZONE_PRICES && window.TICKETZONE_PRICES.rows) || [];
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  }
+  function faceOf(name) {
+    var m = String(name).match(/([0-9][0-9,]*)\s*(만|천)?\s*원/);
+    if (!m) return '';
+    var n = parseInt(m[1].replace(/,/g, ''), 10) || 0;
+    if (m[2] === '만') n *= 10000;
+    else if (m[2] === '천') n *= 1000;
+    return String(n);
+  }
+  var OPTS = '<option value="">권종 선택</option>' + PRICES.map(function (r) {
+    return '<option value="' + esc(r.name) + '" data-face="' + faceOf(r.name) + '">' + esc(r.name) + '</option>';
+  }).join('');
+
+  function won(n) { return (n || 0).toLocaleString('ko-KR') + '원'; }
+  function num(v) { return parseInt(String(v).replace(/[^0-9]/g, ''), 10) || 0; }
+
+  function recalc() {
+    var total = 0;
+    Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (tr) {
+      var face = num(tr.querySelector('.face').value);
+      var qty = num(tr.querySelector('.qty').value);
+      var amt = face * qty;
+      tr.querySelector('.amt').textContent = won(amt);
+      total += amt;
+    });
+    $('total').textContent = won(total);
+  }
+
+  function addRow(kindName, qty) {
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><select class="kind">' + OPTS + '</select></td>' +
+      '<td><input class="face" type="text" inputmode="numeric" placeholder="0"></td>' +
+      '<td><input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '"></td>' +
+      '<td class="num amt">0원</td>';
+    var sel = tr.querySelector('.kind');
+    if (kindName) sel.value = kindName;
+    var opt = sel.options[sel.selectedIndex];
+    tr.querySelector('.face').value = (opt && opt.dataset.face) || '';
+    sel.addEventListener('change', function () {
+      var o = sel.options[sel.selectedIndex];
+      tr.querySelector('.face').value = (o && o.dataset.face) || '';
+      recalc();
+    });
+    tr.addEventListener('input', recalc);
+    tbody.appendChild(tr);
+    recalc();
+  }
+  $('addRow').addEventListener('click', function () { addRow('', '1'); });
+  var def = PRICES.filter(function (r) { return r.goodsIdx === 26; })[0];
+  addRow(def ? def.name : '', '1');
+
+  /* ---------- 서명 ---------- */
+  var cv = $('sig');
+  var ctx = cv.getContext('2d');
+  var hint = $('sighint');
+  var signed = false;
+  var drawing = false;
+  var last = null;
+
+  function fitCanvas() {
+    var r = cv.parentNode.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    var data = null;
+    if (signed) { try { data = cv.toDataURL(); } catch (e) {} }
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#14171c';
+    ctx.lineWidth = 2.4;
+    if (data) {
+      var img = new Image();
+      img.onload = function () { ctx.drawImage(img, 0, 0, r.width, r.height); };
+      img.src = data;
+    }
+  }
+
+  function pt(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    cv.setPointerCapture(e.pointerId);
+    drawing = true; last = pt(e);
+    if (!signed) { signed = true; hint.style.display = 'none'; }
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drawing) return;
+    var p = pt(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p;
+  });
+  function stop() { drawing = false; last = null; }
+  cv.addEventListener('pointerup', stop);
+  cv.addEventListener('pointercancel', stop);
+  cv.addEventListener('pointerleave', stop);
+
+  $('clearSig').addEventListener('click', function () {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    signed = false; hint.style.display = '';
+  });
+
+  window.addEventListener('resize', fitCanvas);
+  fitCanvas();
+
+  /* ---------- 이미지 만들기 ---------- */
+  function fmtWhen() {
+    var v = $('when').value;
+    if (!v) return '';
+    var p = v.split('T');
+    var d = p[0].split('-'), t = (p[1] || '00:00').split(':');
+    return d[0] + '년 ' + parseInt(d[1], 10) + '월 ' + parseInt(d[2], 10) + '일 ' + t[0] + '시 ' + t[1] + '분';
+  }
+
+  function drawReceipt() {
+    var W = 1080;
+    var rows = [];
+    Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (tr) {
+      var kind = tr.querySelector('.kind').value.trim() || '상품권';
+      var face = num(tr.querySelector('.face').value);
+      var qty = num(tr.querySelector('.qty').value);
+      if (face > 0 && qty > 0) rows.push({ kind: kind, face: face, qty: qty, amt: face * qty });
+    });
+    var total = rows.reduce(function (s, r) { return s + r.amt; }, 0);
+
+    var H = 700 + rows.length * 56 + 240;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+    var x0 = 70, x1 = W - 70;
+
+    g.fillStyle = '#0f2a4a';
+    g.font = '400 64px "Black Han Sans", "Noto Sans KR", sans-serif';
+    g.fillText('티켓존', x0, 100);
+    g.fillStyle = '#14171c';
+    g.font = '900 44px "Noto Sans KR", sans-serif';
+    g.textAlign = 'right';
+    g.fillText('상품권 인수증', x1, 100);
+    g.textAlign = 'left';
+    g.fillRect ? null : null;
+    g.fillStyle = '#14171c'; g.fillRect(x0, 126, x1 - x0, 4);
+
+    var y = 196;
+    g.font = '500 30px "Noto Sans KR", sans-serif';
+    g.fillStyle = '#4d5560';
+    g.fillText('일시', x0, y);
+    g.fillStyle = '#14171c';
+    g.fillText(fmtWhen(), x0 + 190, y);
+    y += 54;
+    g.fillStyle = '#4d5560';
+    g.fillText('인계자', x0, y);
+    g.fillStyle = '#14171c';
+    g.fillText('티켓존', x0 + 190, y);
+    y += 54;
+    g.fillStyle = '#4d5560';
+    g.fillText('인수자', x0, y);
+    g.fillStyle = '#14171c';
+    g.fillText($('name').value.trim() || '', x0 + 190, y);
+    g.fillStyle = '#4d5560';
+    g.fillText('연락처', x0 + 600, y);
+    g.fillStyle = '#14171c';
+    g.fillText($('tel').value.trim() || '', x0 + 750, y);
+
+    y += 50;
+    g.fillStyle = '#0f2a4a'; g.fillRect(x0, y, x1 - x0, 48);
+    g.fillStyle = '#ffffff';
+    g.font = '800 26px "Noto Sans KR", sans-serif';
+    g.fillText('권종', x0 + 16, y + 33);
+    g.fillText('권면', x0 + 470, y + 33);
+    g.fillText('수량', x0 + 690, y + 33);
+    g.fillText('금액', x0 + 830, y + 33);
+    y += 48;
+
+    g.font = '500 28px "Noto Sans KR", sans-serif';
+    rows.forEach(function (r) {
+      g.strokeStyle = '#dde3ea'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x0, y + 50); g.lineTo(x1, y + 50); g.stroke();
+      g.fillStyle = '#14171c';
+      g.fillText(r.kind, x0 + 16, y + 35);
+      g.fillText(won(r.face), x0 + 470, y + 35);
+      g.fillText(r.qty + '장', x0 + 690, y + 35);
+      g.fillText(won(r.amt), x0 + 830, y + 35);
+      y += 56;
+    });
+
+    y += 24;
+    g.fillStyle = '#14171c'; g.fillRect(x0, y - 14, x1 - x0, 3);
+    g.font = '900 34px "Noto Sans KR", sans-serif';
+    g.fillText('합계', x0, y + 36);
+    g.fillStyle = '#c0271d';
+    g.textAlign = 'right';
+    g.fillText(won(total), x1, y + 36);
+    g.textAlign = 'left';
+    y += 86;
+
+    g.fillStyle = '#f4f7fb'; g.fillRect(x0, y, x1 - x0, 76);
+    g.fillStyle = '#14171c';
+    g.font = '500 26px "Noto Sans KR", sans-serif';
+    g.fillText('위 상품권을 정확히 받았으며, 이후 발생하는 분실에', x0 + 20, y + 32);
+    g.fillText('대하여 이의를 제기하지 않겠습니다.', x0 + 20, y + 64);
+    y += 120;
+
+    g.fillStyle = '#4d5560';
+    g.font = '600 26px "Noto Sans KR", sans-serif';
+    g.fillText('서명', x0, y);
+    y += 24;
+    g.strokeStyle = '#14171c'; g.lineWidth = 2;
+    g.strokeRect(x0, y, 420, 170);
+    if (signed) {
+      var sc = cv.getBoundingClientRect();
+      g.drawImage(cv, x0 + 10, y + 10, 400, 150);
+    }
+    g.fillStyle = '#7a8491';
+    g.font = '400 22px "Noto Sans KR", sans-serif';
+    g.fillText('티켓존 · 상품권 매입·판매', x0 + 520, y + 100);
+    g.fillText(fmtWhen(), x0 + 520, y + 138);
+    return c;
+  }
+
+  /* ---------- 저장 / 공유 ---------- */
+  function dataURLtoFile(dataUrl, name) {
+    var a = dataUrl.split(','), mime = a[0].match(/:(.*?);/)[1];
+    var b = atob(a[1]), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new File([u], name, { type: mime });
+  }
+
+  $('save').addEventListener('click', function () {
+    var c = drawReceipt();
+    var name = '티켓존_상품권_인수증_' + $('when').value.replace(/[-T:]/g, '').slice(0, 12) + '.png';
+    var url = c.toDataURL('image/png');
+
+    if (navigator.canShare) {
+      try {
+        var file = dataURLtoFile(url, name);
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: '티켓존 상품권 인수증' }).catch(function () {});
+          return;
+        }
+      } catch (e) {}
+    }
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
