@@ -184,6 +184,8 @@ a{color:inherit}
   font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;
 }
 .step:active{background:#e4eaf2}
+.pick-btn:disabled,.qty button:disabled,.qty input:disabled,.step:disabled{opacity:.4;background:#f1f4f8;color:var(--soft);cursor:default}
+.qty .add-btn:disabled{background:#8ea2b5;border-color:#8ea2b5;opacity:.55;color:#fff}
 .amt{display:flex;align-items:center;min-width:0}
 .amt input{flex:1 1 auto;min-width:0;height:42px;padding:0 10px;border:1px solid var(--line2);border-radius:0;background:#fff;text-align:right;font-family:inherit;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .amt .unit{margin-left:6px;font-size:13.5px;color:var(--soft)}
@@ -1405,7 +1407,24 @@ window.TICKETZONE_VOUCHER_IMAGES = {
 
   function hasRequest() { return cart.length > 0 || amtValue > 0; }
 
+  /* 금액과 상품권·수량은 둘 중 하나만 쓴다: 금액을 넣으면 상품권·수량을 잠그고,
+     상품권을 담으면 금액 칸을 잠근다. */
+  var voucherEls = [pickBtn, qty, qtyMinus, qtyPlus, addBtn].concat(
+    Array.prototype.slice.call(document.querySelectorAll('.step'))
+  );
+  function syncLock() {
+    var amtOn = amtValue > 0;
+    voucherEls.forEach(function (el) { if (el) el.disabled = amtOn; });
+    if (calcBody) calcBody.classList.toggle('amt-lock', amtOn);
+    var cartOn = cart.length > 0;
+    if (amtInput) {
+      amtInput.disabled = cartOn;
+      if (amtInput.parentNode) amtInput.parentNode.classList.toggle('is-off', cartOn);
+    }
+  }
+
   function updateSend() {
+    syncLock();
     smsText = buildMessage(currentKind);
     if (smsTextArea) smsTextArea.value = smsText;
     if (smsBtn) smsBtn.textContent = currentKind === 'sale' ? '문자로 판매 신청하기' : '문자로 구매 신청하기';
