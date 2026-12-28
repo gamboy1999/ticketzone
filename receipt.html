@@ -35,16 +35,15 @@ input[type=text],input[type=tel],input[type=datetime-local],input[type=number]{
 }
 input:focus{outline:2px solid var(--navy);outline-offset:-1px}
 
-.items{width:100%;border-collapse:collapse;margin-top:2px;table-layout:fixed}
-.items th,.items td{border:1px solid var(--line2);padding:7px 4px;font-size:14px;text-align:center}
-.items th{background:#f4f7fb;font-size:12.5px;font-weight:800;color:var(--soft);letter-spacing:.02em}
-.items td select{width:100%;min-width:0;border:0;padding:4px 2px;background:#fff;font-size:13.5px;font-size:13.5px;font-weight:700;text-align:center;text-align-last:center}
-.items td input{width:100%;min-width:0;border:0;padding:4px 2px;text-align:center;font-size:14.5px;font-weight:700}
-.items td select:focus,.items td input:focus{outline:2px solid var(--navy);outline-offset:-2px;background:#f4f7fb}
-.items td.num{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13.5px;text-align:right;padding-right:8px}
-.items th:first-child,.items td:first-child{text-align:left;padding-left:8px}
-.items td:first-child select{text-align:left;text-align-last:left}
-.items th:last-child,.items td:last-child{text-align:right;padding-right:8px}
+.items{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+.item{border:1px solid var(--line2);background:#fff}
+.item select{width:100%;border:0;border-bottom:1px solid var(--line);padding:12px 32px 12px 12px;font-size:15px;font-weight:700;text-align:left;background:#fff;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234d5560' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.item select:focus{outline:2px solid var(--navy);outline-offset:-2px}
+.itembar{display:flex;align-items:center;gap:8px;padding:9px 12px}
+.itembar span.lb{font-size:13px;font-weight:700;color:var(--soft);flex:none}
+.itembar input{flex:none;width:70px;height:36px;padding:0 6px;border:1px solid var(--line2);text-align:center;font-size:15px;font-weight:700;background:#fff}
+.itembar .amt{margin-left:auto;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn{display:inline-block;border:1px solid var(--line2);background:#fff;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer}
 .btn.small{padding:6px 10px;font-size:13px}
 .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -84,10 +83,7 @@ input:focus{outline:2px solid var(--navy);outline-offset:-1px}
   <section class="card">
     <h2>상품권</h2>
     <div class="body">
-      <table class="items">
-        <thead><tr><th style="width:54%">권종</th><th style="width:18%">수량</th><th style="width:28%">금액</th></tr></thead>
-        <tbody id="tbody"></tbody>
-      </table>
+      <div class="items" id="tbody"></div>
       <div style="margin-top:10px"><button class="btn small" id="addRow" type="button">+ 줄 추가</button></div>
       <div class="total"><span>합계</span><b id="total">0원</b></div>
     </div>

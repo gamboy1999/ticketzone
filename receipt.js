@@ -42,7 +42,7 @@
 
   function recalc() {
     var total = 0;
-    Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (it) {
+    Array.prototype.forEach.call(tbody.querySelectorAll('.item'), function (it) {
       var face = num(faceOf(it.querySelector('.kind')));
       var qty = num(it.querySelector('.qty').value);
       var amt = face * qty;
@@ -53,16 +53,18 @@
   }
 
   function addRow(kindName, qty) {
-    var tr = document.createElement('tr');
-    tr.innerHTML =
-      '<td><select class="kind">' + OPTS + '</select></td>' +
-      '<td><input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '"></td>' +
-      '<td class="num amt">0원</td>';
-    var sel = tr.querySelector('.kind');
+    var it = document.createElement('div');
+    it.className = 'item';
+    it.innerHTML =
+      '<select class="kind">' + OPTS + '</select>' +
+      '<div class="itembar"><span class="lb">수량</span>' +
+      '<input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '">' +
+      '<span class="amt">0원</span></div>';
+    var sel = it.querySelector('.kind');
     if (kindName) sel.value = kindName;
     sel.addEventListener('change', recalc);
-    tr.addEventListener('input', recalc);
-    tbody.appendChild(tr);
+    it.addEventListener('input', recalc);
+    tbody.appendChild(it);
     recalc();
   }
   $('addRow').addEventListener('click', function () { addRow('', '1'); });
@@ -137,7 +139,7 @@
   function drawReceipt() {
     var W = 1080;
     var rows = [];
-    Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (tr) {
+    Array.prototype.forEach.call(tbody.querySelectorAll('.item'), function (tr) {
       var kind = tr.querySelector('.kind').value.trim() || '상품권';
       var face = num(faceOf(tr.querySelector('.kind')));
       var qty = num(tr.querySelector('.qty').value);
@@ -145,7 +147,7 @@
     });
     var total = rows.reduce(function (s, r) { return s + r.amt; }, 0);
 
-    var H = 700 + rows.length * 56 + 240;
+    var H = 660 + rows.length * 150 + 240;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var g = c.getContext('2d');
@@ -185,27 +187,22 @@
     g.fillText($('tel').value.trim() || '', x0 + 750, y);
 
     y += 50;
-    g.fillStyle = '#0f2a4a'; g.fillRect(x0, y, x1 - x0, 48);
-    g.fillStyle = '#ffffff';
-    g.font = '800 26px "Noto Sans KR", sans-serif';
-    g.fillText('권종', x0 + 16, y + 33);
-    g.fillText('수량', x0 + 700, y + 33);
-    g.textAlign = 'right';
-    g.fillText('금액', x1 - 16, y + 33);
-    g.textAlign = 'left';
-    y += 48;
-
-    g.font = '500 28px "Noto Sans KR", sans-serif';
     rows.forEach(function (r) {
-      g.strokeStyle = '#dde3ea'; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(x0, y + 50); g.lineTo(x1, y + 50); g.stroke();
+      g.strokeStyle = '#c9d2dc'; g.lineWidth = 2;
+      g.strokeRect(x0, y, x1 - x0, 132);
       g.fillStyle = '#14171c';
-      g.fillText(r.kind, x0 + 16, y + 35);
-      g.fillText(r.qty + '장', x0 + 700, y + 35);
+      g.font = '800 32px "Noto Sans KR", sans-serif';
+      g.fillText(r.kind, x0 + 24, y + 52);
+      g.fillStyle = '#4d5560';
+      g.font = '600 26px "Noto Sans KR", sans-serif';
+      g.fillText('수량', x0 + 24, y + 104);
+      g.fillStyle = '#14171c';
+      g.fillText(r.qty + '장', x0 + 96, y + 104);
+      g.font = '800 32px "Noto Sans KR", sans-serif';
       g.textAlign = 'right';
-      g.fillText(won(r.amt), x1 - 16, y + 35);
+      g.fillText(won(r.amt), x1 - 24, y + 104);
       g.textAlign = 'left';
-      y += 56;
+      y += 150;
     });
 
     y += 24;
