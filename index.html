@@ -1078,7 +1078,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
       tr.appendChild(priceCell(u.buy, u.buyRate, 'c-buy'));
       tr.appendChild(priceCell(u.sell, u.sellRate, 'c-sell'));
 
-      tr.addEventListener('click', function () { choose(row.goodsIdx, true); });
+      tr.addEventListener('click', function () { choose(row.goodsIdx); });
       tbody.appendChild(tr);
       trByIdx[String(row.goodsIdx)] = tr;
     });
@@ -1442,18 +1442,11 @@ window.TICKETZONE_VOUCHER_IMAGES = {
     });
   }
 
-  /* 표에서 상품권을 눌렀을 때: 계산기에 담고, 계산기가 화면 밖이면 그쪽으로 올려 준다 */
-  function choose(idx, scroll) {
+  /* 표에서 상품권을 눌렀을 때: 계산기에 담기만 하고 화면은 그대로 둔다 */
+  function choose(idx) {
     var row = byIdx[String(idx)];
     if (!row) return;
     setPick(idx);
-    if (scroll) {
-      var calc = $('calc');
-      var top = calc.getBoundingClientRect().top;
-      if (top < -4 || top > window.innerHeight - 180) {
-        calc.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
   }
 
   /* 고른 권종으로 버튼 글씨·시세표 표시·권면 미리보기를 함께 바꾼다 */
