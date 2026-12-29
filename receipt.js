@@ -403,14 +403,14 @@
 
   function missingRequired() {
     var miss = [];
-    if (!$('name').value.trim()) miss.push('인수자명');
-    if (!$('tel').value.trim()) miss.push('전화번호');
+    if (!$('name').value.trim()) miss.push('인수자를 입력해주세요');
+    if (!$('tel').value.trim()) miss.push('전화번호를 입력해주세요');
     var items = tbody.querySelectorAll('.item');
     var badKind = !items.length;
     Array.prototype.forEach.call(items, function (it) {
       if (!it.querySelector('.kind').value.trim()) badKind = true;
     });
-    if (badKind) miss.push('상품권 권종');
+    if (badKind) miss.push('상품권 권종을 선택해주세요');
     return miss;
   }
 
@@ -419,6 +419,7 @@
   saveErr.className = 'note';
   saveErr.style.color = '#c0271d';
   saveErr.style.fontWeight = '700';
+  saveErr.style.whiteSpace = 'pre-line';
   saveErr.hidden = true;
   if ($('save') && $('save').parentNode && $('save').parentNode.parentNode) {
     $('save').parentNode.parentNode.insertBefore(saveErr, $('save').parentNode.nextSibling);
@@ -438,7 +439,7 @@
   function guardRequired() {
     var miss = missingRequired();
     if (miss.length) {
-      saveErr.textContent = miss.join(', ') + '을(를) 입력·선택해 주세요.';
+      saveErr.textContent = miss.join('\n');
       saveErr.hidden = false;
       return false;
     }
