@@ -64,10 +64,10 @@
     it.innerHTML =
       '<select class="kind">' + OPTS + '</select>' +
       '<div class="itemprice"><span class="lb">단가</span>' +
-      '<input class="unit" type="text" inputmode="numeric" placeholder="단가 입력">' +
-      '<span class="won">원</span></div>' +
-      '<div class="itembar"><span class="lb">수량</span>' +
-      '<input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '">' +
+      '<input class="unit" type="text" inputmode="numeric" placeholder="원">' +
+      '<span class="lb lb-qty">수량</span>' +
+      '<input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '"></div>' +
+      '<div class="itembar"><span class="lb">금액</span>' +
       '<span class="amt">0원</span>' +
       '<button type="button" class="del" aria-label="삭제">✕</button></div>';
     var sel = it.querySelector('.kind');
