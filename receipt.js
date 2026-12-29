@@ -33,7 +33,7 @@
     else if (m[2] === '천') n *= 1000;
     return String(n);
   }
-  var OPTS = '<option value="">권종 선택</option>' + PRICES.map(function (r) {
+  var OPTS = '<option value="">권종</option>' + PRICES.map(function (r) {
     return '<option value="' + esc(r.name) + '" data-face="' + faceFromName(r.name) + '">' + esc(r.name) + '</option>';
   }).join('');
 
@@ -63,11 +63,11 @@
       '<button type="button" class="del" aria-label="삭제">✕</button></div>';
     var sel = it.querySelector('.kind');
     if (kindName) sel.value = kindName;
-    sel.addEventListener('change', function () { recalc(); saveDraft(); });
-    it.addEventListener('input', function () { recalc(); saveDraft(); });
+    sel.addEventListener('change', function () { recalc(); updateSaveMsg(); saveDraft(); });
+    it.addEventListener('input', function () { recalc(); updateSaveMsg(); saveDraft(); });
     it.querySelector('.del').addEventListener('click', function () {
       it.parentNode.removeChild(it);
-      syncDel(); recalc(); saveDraft();
+      syncDel(); recalc(); updateSaveMsg(); saveDraft();
     });
     tbody.appendChild(it);
     syncDel(); recalc();
@@ -78,13 +78,12 @@
       x.querySelector('.del').style.visibility = items.length > 1 ? 'visible' : 'hidden';
     });
   }
-  $('addRow').addEventListener('click', function () { addRow('', '1'); saveDraft(); });
+  $('addRow').addEventListener('click', function () { addRow('', '1'); updateSaveMsg(); saveDraft(); });
   ['when', 'name', 'tel'].forEach(function (id) {
     var el = $(id);
-    if (el) el.addEventListener('input', saveDraft);
+    if (el) el.addEventListener('input', function () { updateSaveMsg(); saveDraft(); });
   });
-  var def = PRICES.filter(function (r) { return r.goodsIdx === 26; })[0];
-  addRow(def ? def.name : '', '1');
+  addRow('', '1');
 
   /* ---------- 서명 ---------- */
   var cv = $('sig');
@@ -187,6 +186,7 @@
     $('next').hidden = n === LAST;
     window.scrollTo(0, 0);
     if (n === 3) fitCanvas();
+    if (n === LAST) updateSaveMsg();
     if (n !== LAST) setPreview(false);
     if (loaded) saveDraft();
   }
@@ -401,7 +401,53 @@
     return new Blob([u8], { type: mime });
   }
 
+  function missingRequired() {
+    var miss = [];
+    if (!$('name').value.trim()) miss.push('인수자명');
+    if (!$('tel').value.trim()) miss.push('전화번호');
+    var items = tbody.querySelectorAll('.item');
+    var badKind = !items.length;
+    Array.prototype.forEach.call(items, function (it) {
+      if (!it.querySelector('.kind').value.trim()) badKind = true;
+    });
+    if (badKind) miss.push('상품권 권종');
+    return miss;
+  }
+
+  var saveErr = document.createElement('p');
+  saveErr.id = 'saveErr';
+  saveErr.className = 'note';
+  saveErr.style.color = '#c0271d';
+  saveErr.style.fontWeight = '700';
+  saveErr.hidden = true;
+  if ($('save') && $('save').parentNode && $('save').parentNode.parentNode) {
+    $('save').parentNode.parentNode.insertBefore(saveErr, $('save').parentNode.nextSibling);
+  }
+
+  function updateSaveMsg() {
+    var miss = missingRequired();
+    var saveBtn = $('save');
+    if (saveBtn) saveBtn.style.opacity = miss.length ? '.45' : '';
+    if (saveErr && !miss.length) {
+      saveErr.hidden = true;
+      saveErr.textContent = '';
+    }
+  }
+  updateSaveMsg();
+
+  function guardRequired() {
+    var miss = missingRequired();
+    if (miss.length) {
+      saveErr.textContent = miss.join(', ') + '을(를) 입력·선택해 주세요.';
+      saveErr.hidden = false;
+      return false;
+    }
+    saveErr.hidden = true;
+    return true;
+  }
+
   $('save').addEventListener('click', function () {
+    if (!guardRequired()) return;
     var c = drawReceipt();
     var blob = dataURLtoBlob(c.toDataURL('image/png'));
     var name = fileName();
@@ -418,16 +464,17 @@
     $('when').value = localNow();
     $('name').value = ''; $('tel').value = '';
     tbody.innerHTML = '';
-    var d0 = PRICES.filter(function (r) { return r.goodsIdx === 26; })[0];
-    addRow(d0 ? d0.name : '', '1');
+    addRow('', '1');
     signed = false; sigData = ''; hint.style.display = '';
     snapSig();
     try { ctx.clearRect(0, 0, cv.width, cv.height); } catch (e) {}
     setPreview(false);
+    updateSaveMsg();
     go(1);
   });
 
   $('share').addEventListener('click', function () {
+    if (!guardRequired()) return;
     var c = drawReceipt();
     var url = c.toDataURL('image/png');
     var name = fileName();
