@@ -529,7 +529,7 @@ a{color:inherit}
             <span class="flabel" id="pickLabel2">상품권</span>
             <div class="picker" id="picker">
               <button type="button" id="pickBtn" class="pick-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="pickPanel" aria-labelledby="pickLabel2 pickLabel">
-                <span id="pickLabel"></span><span class="pick-caret" aria-hidden="true"></span>
+                <span id="pickLabel">권종</span><span class="pick-caret" aria-hidden="true"></span>
               </button>
               <div class="pick-panel" id="pickPanel" role="listbox" aria-labelledby="pickLabel2" hidden></div>
             </div>
@@ -558,7 +558,7 @@ a{color:inherit}
             </div>
           </div>
 
-          <p class="unit-note" id="unitNote"><span class="un-chip un-pay"><span class="un-k">살 때</span><b class="un-amt">96,900원</b><span class="un-rate">3.1%</span></span><span class="un-chip un-get"><span class="un-k">팔 때</span><b class="un-amt">96,300원</b><span class="un-rate">3.7%</span></span></p>
+          <p class="unit-note" id="unitNote" hidden></p>
 
           <div class="frow amt-row">
             <label class="flabel" for="amtInput">금액</label>
@@ -1547,7 +1547,11 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   /* 수량에 따라 살 때·팔 때 금액을 다시 그린다 (수량 0이면 1장 기준) */
   function renderUnitNote() {
     var row = byIdx[String(currentIdx)];
-    if (!row) return;
+    if (!row) {
+      if (unitNote) { unitNote.hidden = true; unitNote.innerHTML = ''; }
+      return;
+    }
+    if (unitNote) unitNote.hidden = false;
     var u = P.unit(row);
     var n = readQty();
     if (n < 1) n = 1;
@@ -1578,6 +1582,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
     var key = String(idx);
     var row = byIdx[key];
     if (!row) return;
+    var wasEmpty = !currentIdx;
     currentIdx = key;
     pickLabel.textContent = row.name;
     pickOptions.forEach(function (b) {
@@ -1585,6 +1590,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    if (wasEmpty || readQty() < 1) qty.value = '1';
     markSelected(key);
     renderPreview(row);
   }
@@ -1647,8 +1653,11 @@ window.TICKETZONE_VOUCHER_IMAGES = {
 
   /* ---------- 처음 상태 ---------- */
   setTab('all');
-  var initial = byIdx[String(DEFAULT_GOODS_IDX)] ? String(DEFAULT_GOODS_IDX) : (rows[0] ? String(rows[0].goodsIdx) : '');
-  if (initial) setPick(initial);
+  currentIdx = '';
+  pickLabel.textContent = '권종';
+  voucherWrap.hidden = true;
+  calcBody.classList.add('no-voucher');
+  renderUnitNote();
   applyFilter();
   renderCart();
 
