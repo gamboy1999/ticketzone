@@ -40,30 +40,54 @@
   function won(n) { return (n || 0).toLocaleString('ko-KR') + '원'; }
   function num(v) { return parseInt(String(v).replace(/[^0-9]/g, ''), 10) || 0; }
 
+  function fmtNum(v) {
+    var n = num(v);
+    return n > 0 ? n.toLocaleString('ko-KR') : '';
+  }
+
   function recalc() {
     var total = 0;
     Array.prototype.forEach.call(tbody.querySelectorAll('.item'), function (it) {
-      var face = num(faceOf(it.querySelector('.kind')));
+      var unitEl = it.querySelector('.unit');
+      var unit = unitEl ? num(unitEl.value) : num(faceOf(it.querySelector('.kind')));
       var qty = num(it.querySelector('.qty').value);
-      var amt = face * qty;
+      var amt = unit * qty;
       it.querySelector('.amt').textContent = won(amt);
       total += amt;
     });
     $('total').textContent = won(total);
   }
 
-  function addRow(kindName, qty) {
+  function addRow(kindName, qty, unitVal) {
     var it = document.createElement('div');
     it.className = 'item';
     it.innerHTML =
       '<select class="kind">' + OPTS + '</select>' +
+      '<div class="itemprice"><span class="lb">단가</span>' +
+      '<input class="unit" type="text" inputmode="numeric" placeholder="단가 입력">' +
+      '<span class="won">원</span></div>' +
       '<div class="itembar"><span class="lb">수량</span>' +
       '<input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '">' +
       '<span class="amt">0원</span>' +
       '<button type="button" class="del" aria-label="삭제">✕</button></div>';
     var sel = it.querySelector('.kind');
+    var unitEl = it.querySelector('.unit');
     if (kindName) sel.value = kindName;
-    sel.addEventListener('change', function () { recalc(); updateSaveMsg(); saveDraft(); });
+    if (unitVal !== undefined && unitVal !== null && String(unitVal) !== '') {
+      unitEl.value = fmtNum(unitVal);
+    } else if (kindName) {
+      var f0 = faceOf(sel);
+      unitEl.value = f0 ? fmtNum(f0) : '';
+    }
+    sel.addEventListener('change', function () {
+      var f = faceOf(sel);
+      unitEl.value = f ? fmtNum(f) : '';
+      recalc(); updateSaveMsg(); saveDraft();
+    });
+    unitEl.addEventListener('input', function () {
+      var raw = unitEl.value.replace(/[^0-9]/g, '').slice(0, 10);
+      unitEl.value = raw ? parseInt(raw, 10).toLocaleString('ko-KR') : '';
+    });
     it.addEventListener('input', function () { recalc(); updateSaveMsg(); saveDraft(); });
     it.querySelector('.del').addEventListener('click', function () {
       it.parentNode.removeChild(it);
@@ -202,7 +226,11 @@
   function saveDraft() {
     try {
       var items = Array.prototype.map.call(tbody.querySelectorAll('.item'), function (it) {
-        return { kind: it.querySelector('.kind').value, qty: it.querySelector('.qty').value };
+        return {
+          kind: it.querySelector('.kind').value,
+          unit: it.querySelector('.unit').value,
+          qty: it.querySelector('.qty').value
+        };
       });
       localStorage.setItem(DKEY, JSON.stringify({
         when: $('when').value, name: $('name').value, tel: $('tel').value,
@@ -219,7 +247,7 @@
     if (d.tel) $('tel').value = d.tel;
     if (d.items && d.items.length) {
       tbody.innerHTML = '';
-      d.items.forEach(function (r) { addRow(r.kind || '', r.qty || '1'); });
+      d.items.forEach(function (r) { addRow(r.kind || '', r.qty || '1', r.unit); });
     }
     if (d.sig) {
       sigData = d.sig; signed = true; hint.style.display = 'none'; setSigFromData(d.sig);
@@ -255,9 +283,10 @@
     var rows = [];
     Array.prototype.forEach.call(tbody.querySelectorAll('.item'), function (tr) {
       var kind = tr.querySelector('.kind').value.trim() || '상품권';
-      var face = num(faceOf(tr.querySelector('.kind')));
+      var unitEl = tr.querySelector('.unit');
+      var unit = unitEl ? num(unitEl.value) : num(faceOf(tr.querySelector('.kind')));
       var qty = num(tr.querySelector('.qty').value);
-      if (face > 0 && qty > 0) rows.push({ kind: kind, face: face, qty: qty, amt: face * qty });
+      if (unit > 0 && qty > 0) rows.push({ kind: kind, face: unit, qty: qty, amt: unit * qty });
     });
     var total = rows.reduce(function (s, r) { return s + r.amt; }, 0);
 
@@ -309,9 +338,13 @@
       g.fillText(r.kind, x0 + 24, y + 52);
       g.fillStyle = '#4d5560';
       g.font = '600 26px "Noto Sans KR", sans-serif';
-      g.fillText('수량', x0 + 24, y + 104);
+      g.fillText('단가', x0 + 24, y + 104);
       g.fillStyle = '#14171c';
-      g.fillText(r.qty + '장', x0 + 96, y + 104);
+      g.fillText(won(r.face), x0 + 92, y + 104);
+      g.fillStyle = '#4d5560';
+      g.fillText('수량', x0 + 290, y + 104);
+      g.fillStyle = '#14171c';
+      g.fillText(r.qty + '장', x0 + 358, y + 104);
       g.font = '800 32px "Noto Sans KR", sans-serif';
       g.textAlign = 'right';
       g.fillText(won(r.amt), x1 - 24, y + 104);
