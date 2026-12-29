@@ -186,6 +186,7 @@ a{color:inherit}
 .step:active{background:#e4eaf2}
 .pick-btn:disabled,.qty button:disabled,.qty input:disabled,.step:disabled{opacity:.4;background:#f1f4f8;color:var(--soft);cursor:default}
 .qty .add-btn:disabled{background:#8ea2b5;border-color:#8ea2b5;opacity:.55;color:#fff}
+.cart .amt-row{margin:8px 0 0}
 .amt{display:flex;align-items:center;min-width:0}
 .amt input{flex:1 1 auto;min-width:0;height:42px;padding:0 10px;border:1px solid var(--line2);border-radius:0;background:#fff;text-align:right;font-family:inherit;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .amt .unit{margin-left:6px;font-size:13.5px;color:var(--soft)}
@@ -546,27 +547,7 @@ a{color:inherit}
             </div>
           </div>
 
-          <div class="frow step-row">
-            <span class="flabel" aria-hidden="true"></span>
-            <div class="steps" role="group" aria-label="수량 한 번에 바꾸기">
-              <button type="button" class="step" data-step="10" aria-label="10장 늘리기">+10</button>
-              <button type="button" class="step" data-step="100" aria-label="100장 늘리기">+100</button>
-              <button type="button" class="step" data-step="1000" aria-label="1000장 늘리기">+1,000</button>
-              <button type="button" class="step" data-step="-10" aria-label="10장 줄이기">−10</button>
-              <button type="button" class="step" data-step="-100" aria-label="100장 줄이기">−100</button>
-              <button type="button" class="step" data-step="-1000" aria-label="1000장 줄이기">−1,000</button>
-            </div>
-          </div>
-
           <p class="unit-note" id="unitNote" hidden></p>
-
-          <div class="frow amt-row">
-            <label class="flabel" for="amtInput">금액</label>
-            <div class="amt">
-              <input id="amtInput" type="text" inputmode="numeric" autocomplete="off" placeholder="금액으로 신청">
-              <span class="unit">원</span>
-            </div>
-          </div>
 
           <div class="cart" id="cart">
             <div class="cart-head">
@@ -594,10 +575,18 @@ a{color:inherit}
               </div>
             </div>
 
+            <div class="frow amt-row">
+              <label class="flabel" for="amtInput">금액</label>
+              <div class="amt">
+                <input id="amtInput" type="text" inputmode="numeric" autocomplete="off" placeholder="금액으로 신청">
+                <span class="unit">원</span>
+              </div>
+            </div>
+
             <div class="send" id="sendBox">
               <div class="send-kind" role="group" aria-label="문자 내역 종류">
-                <button type="button" class="kind-btn on" id="kindPurchase" data-kind="purchase" aria-pressed="true">살 때 (구매)</button>
-                <button type="button" class="kind-btn" id="kindSale" data-kind="sale" aria-pressed="false">팔 때 (판매)</button>
+                <button type="button" class="kind-btn on" id="kindPurchase" data-kind="purchase" aria-pressed="true">구매</button>
+                <button type="button" class="kind-btn" id="kindSale" data-kind="sale" aria-pressed="false">판매</button>
               </div>
               <div class="send-btns">
                 <a class="btn-sms" id="smsBtn" href="sms:01092111999">문자로 구매 신청하기</a>
