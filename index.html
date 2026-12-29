@@ -186,7 +186,20 @@ a{color:inherit}
 .step:active{background:#e4eaf2}
 .pick-btn:disabled,.qty button:disabled,.qty input:disabled,.step:disabled{opacity:.4;background:#f1f4f8;color:var(--soft);cursor:default}
 .qty .add-btn:disabled{background:#8ea2b5;border-color:#8ea2b5;opacity:.55;color:#fff}
-.cart .amt-row{margin:8px 0 0}
+.mode-head{display:flex;align-items:center;gap:7px;margin:0 0 8px}
+.mode-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;background:var(--green);color:#fff;
+  font-size:11px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;
+}
+.mode-title{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em;line-height:1}
+.mode-div{
+  display:flex;align-items:center;gap:10px;margin:12px 0 10px;
+  font-size:11.5px;font-weight:600;color:var(--faint);letter-spacing:.02em;
+}
+.mode-div::before,.mode-div::after{content:"";flex:1 1 auto;height:1px;background:var(--line)}
+.mode-head-amt{margin:0 0 7px}
+.cart .amt-row{margin:0}
 .amt{display:flex;align-items:center;min-width:0}
 .amt input{flex:1 1 auto;min-width:0;height:42px;padding:0 10px;border:1px solid var(--line2);border-radius:0;background:#fff;text-align:right;font-family:inherit;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .amt .unit{margin-left:6px;font-size:13.5px;color:var(--soft)}
@@ -526,6 +539,10 @@ a{color:inherit}
         </div>
 
         <div class="calc-form">
+          <div class="mode-head">
+            <span class="mode-num" aria-hidden="true">1</span>
+            <span class="mode-title">상품권·수량</span>
+          </div>
           <div class="frow">
             <span class="flabel" id="pickLabel2">상품권</span>
             <div class="picker" id="picker">
@@ -573,6 +590,12 @@ a{color:inherit}
                 </div>
                 <div class="out-amount"><strong id="getAmount">0</strong><span class="won">원</span></div>
               </div>
+            </div>
+
+            <div class="mode-div" aria-hidden="true"><span>또는</span></div>
+            <div class="mode-head mode-head-amt">
+              <span class="mode-num" aria-hidden="true">2</span>
+              <span class="mode-title">금액으로 신청</span>
             </div>
 
             <div class="frow amt-row">
