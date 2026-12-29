@@ -1428,7 +1428,7 @@ window.TICKETZONE_VOUCHER_IMAGES = {
     smsText = buildMessage(currentKind);
     if (smsTextArea) smsTextArea.value = smsText;
     if (smsBtn) smsBtn.textContent = currentKind === 'sale' ? '문자로 판매 신청하기' : '문자로 구매 신청하기';
-    if (amtInput) { amtInput.placeholder = cart.length > 0 ? '금액으로 신청' : (currentKind === 'sale' ? '금액으로 판매 신청' : '금액으로 구매 신청'); }
+    if (amtInput) { amtInput.placeholder = '금액으로 신청'; }
     if (hasRequest()) {
       smsBtn.setAttribute('href', 'sms:' + SMS_NUMBER + '?body=' + encodeURIComponent(smsText));
       smsBtn.classList.remove('is-disabled');
