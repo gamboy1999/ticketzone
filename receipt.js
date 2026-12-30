@@ -66,7 +66,7 @@
       '<div class="itemprice"><span class="lb">단가</span>' +
       '<input class="unit" type="text" inputmode="numeric" placeholder="원">' +
       '<span class="lb lb-qty">수량</span>' +
-      '<input class="qty" type="text" inputmode="numeric" value="' + (qty || '1') + '"></div>' +
+      '<input class="qty" type="text" inputmode="numeric" value="' + esc(qty || '') + '" placeholder="장"></div>' +
       '<div class="itembar"><span class="lb">금액</span>' +
       '<span class="amt">0원</span>' +
       '<button type="button" class="del" aria-label="삭제">✕</button></div>';
@@ -97,12 +97,12 @@
       x.querySelector('.del').style.visibility = items.length > 1 ? 'visible' : 'hidden';
     });
   }
-  $('addRow').addEventListener('click', function () { addRow('', '1'); updateSaveMsg(); saveDraft(); });
+  $('addRow').addEventListener('click', function () { addRow('', ''); updateSaveMsg(); saveDraft(); });
   ['when', 'name', 'tel'].forEach(function (id) {
     var el = $(id);
     if (el) el.addEventListener('input', function () { updateSaveMsg(); saveDraft(); });
   });
-  addRow('', '1');
+  addRow('', '');
 
   /* ---------- 서명 ---------- */
   var cv = $('sig');
@@ -242,7 +242,7 @@
     if (d.tel) $('tel').value = d.tel;
     if (d.items && d.items.length) {
       tbody.innerHTML = '';
-      d.items.forEach(function (r) { addRow(r.kind || '', r.qty || '1', r.unit); });
+      d.items.forEach(function (r) { addRow(r.kind || '', r.qty || '', r.unit); });
     }
     if (d.sig) {
       sigData = d.sig; signed = true; hint.style.display = 'none'; setSigFromData(d.sig);
@@ -505,7 +505,7 @@
     $('when').value = localNow();
     $('name').value = ''; $('tel').value = '';
     tbody.innerHTML = '';
-    addRow('', '1');
+    addRow('', '');
     signed = false; sigData = ''; hint.style.display = '';
     snapSig();
     try { ctx.clearRect(0, 0, cv.width, cv.height); } catch (e) {}
