@@ -75,13 +75,8 @@
     if (kindName) sel.value = kindName;
     if (unitVal !== undefined && unitVal !== null && String(unitVal) !== '') {
       unitEl.value = fmtNum(unitVal);
-    } else if (kindName) {
-      var f0 = faceOf(sel);
-      unitEl.value = f0 ? fmtNum(f0) : '';
     }
     sel.addEventListener('change', function () {
-      var f = faceOf(sel);
-      unitEl.value = f ? fmtNum(f) : '';
       recalc(); updateSaveMsg(); saveDraft();
     });
     unitEl.addEventListener('input', function () {
