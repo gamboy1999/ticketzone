@@ -97,8 +97,65 @@ a{color:inherit}
 .sec-desc,.asof{margin:0;font-size:13.5px;color:var(--faint);font-weight:400}
 .asof{margin-left:auto;font-size:12.5px;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* ---------- 계산기 ---------- */
-.calc{margin-top:16px}
+/* ---------- 계산기 (상단 고정 접이식) ---------- */
+.calc{
+  position:sticky;top:0;z-index:45;
+  margin-top:10px;background:var(--sheet);
+}
+.calc-toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;min-height:52px;padding:8px 0;
+  border:0;border-bottom:2px solid var(--ink);background:var(--sheet);
+  cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;
+}
+.calc-toggle:active{background:#f7f9fc}
+.ct-left{display:flex;align-items:center;gap:8px;min-width:0}
+.ct-title{
+  font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--ink);
+  white-space:nowrap;
+}
+.ct-title::before{
+  content:"";display:inline-block;width:9px;height:9px;background:var(--ink);
+  margin-right:8px;position:relative;top:-2px;
+}
+.ct-badge{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  padding:2px 7px;background:var(--red);color:#fff;
+  font-size:11.5px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;
+}
+.ct-badge[hidden]{display:none}
+.ct-btn{
+  flex:none;display:inline-flex;align-items:center;gap:6px;
+  padding:8px 13px;background:var(--green);color:#fff;
+  font-size:14px;font-weight:800;line-height:1;white-space:nowrap;
+}
+.ct-caret{
+  display:inline-block;width:0;height:0;
+  border-left:5px solid transparent;border-right:5px solid transparent;
+  border-top:6px solid #fff;
+  transition:transform .18s ease;
+}
+.calc.is-open .ct-caret{transform:rotate(180deg)}
+.calc.is-open .ct-btn{background:#2c425d}
+.calc-drawer{
+  position:absolute;left:-44px;right:-44px;top:100%;z-index:46;
+  background:var(--sheet);border-bottom:2px solid var(--ink);
+  padding:16px 44px 20px;
+  max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  box-shadow:0 12px 28px rgba(15,42,74,.2);
+  animation:calcSlide .18s ease-out;
+}
+.calc-drawer[hidden]{display:none}
+@keyframes calcSlide{
+  from{opacity:0;transform:translateY(-8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.calc-backdrop{
+  position:fixed;inset:0;z-index:42;
+  background:rgba(15,42,74,.28);
+}
+.calc-backdrop[hidden]{display:none}
 .calc-body{
   display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:28px;align-items:start;
 }
@@ -418,7 +475,11 @@ a{color:inherit}
   .top .tel b{font-size:19px}
   .lead{font-size:12.5px;line-height:1.55;padding-top:7px}
 
-  .calc{margin-top:11px}
+  .calc{margin:8px -16px 0;padding:0 16px}
+  .calc-toggle{min-height:48px;padding:7px 0}
+  .ct-title{font-size:18px}
+  .ct-btn{padding:7px 11px;font-size:13.5px}
+  .calc-drawer{left:0;right:0;padding:12px 16px 18px;max-height:calc(100vh - 54px);max-height:calc(100dvh - 54px)}
   .calc-body{grid-template-columns:minmax(0,1fr);gap:10px}
   .calc-form,.voucher-wrap{grid-column:auto;grid-row:auto}
   .voucher-fig{max-height:none}
@@ -448,7 +509,7 @@ a{color:inherit}
   .kind-btn{height:40px;font-size:12.5px}
   .btn-sms,.btn-copy{height:44px}
 
-  .prices{margin-top:26px}
+  .prices{margin-top:16px}
   .notes{font-size:13px;line-height:1.6;margin-bottom:10px}
   .cat-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .cat-tab{min-height:40px;padding:0 4px;font-size:12.5px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -477,6 +538,8 @@ a{color:inherit}
 
 @media (max-width:380px){
   .sheet{padding:0 12px}
+  .calc{margin:8px -12px 0;padding:0 12px}
+  .calc-drawer{padding:12px 12px 18px}
   .top h1{font-size:28px}
   .top .tel b{font-size:17px}
   .top .tagline{font-size:11px}
@@ -524,11 +587,15 @@ a{color:inherit}
   <main>
 
     <section class="calc" id="calc" aria-labelledby="calc-title">
-      <div class="sec-head">
-        <h2 id="calc-title">상품권 계산기</h2>
-        <p class="sec-desc">상품권과 수량을 선택하시면 지불·수령 금액이 합계로 나옵니다.</p>
-      </div>
+      <button type="button" class="calc-toggle" id="calcToggle" aria-expanded="false" aria-controls="calcDrawer">
+        <span class="ct-left">
+          <span class="ct-title" id="calc-title">상품권 계산기</span>
+          <span class="ct-badge" id="calcBadge" hidden>0종</span>
+        </span>
+        <span class="ct-btn"><span id="calcToggleLabel">계산하기</span><span class="ct-caret" aria-hidden="true"></span></span>
+      </button>
 
+      <div class="calc-drawer" id="calcDrawer" hidden>
       <div class="calc-body" id="calcBody">
         <div class="voucher-wrap" id="voucherWrap">
           <figure class="voucher-fig">
@@ -623,7 +690,9 @@ a{color:inherit}
           </div>
         </div>
       </div>
+      </div>
     </section>
+    <div class="calc-backdrop" id="calcBackdrop" hidden></div>
 
     <section class="prices" id="prices" aria-labelledby="prices-title">
       <div class="sec-head">
@@ -988,6 +1057,12 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   var qtyPlus = $('qtyPlus');
   var addBtn = $('addBtn');
   var unitNote = $('unitNote');
+  var calcSection = $('calc');
+  var calcToggle = $('calcToggle');
+  var calcToggleLabel = $('calcToggleLabel');
+  var calcBadge = $('calcBadge');
+  var calcDrawer = $('calcDrawer');
+  var calcBackdrop = $('calcBackdrop');
   var calcBody = $('calcBody');
   var voucherWrap = $('voucherWrap');
   var voucherImg = $('voucherImg');
@@ -1085,8 +1160,27 @@ window.TICKETZONE_VOUCHER_IMAGES = {
   document.addEventListener('click', function (e) {
     if (!picker.contains(e.target)) closePicker();
   });
+  function setCalcOpen(open) {
+    if (!calcDrawer || !calcToggle || !calcSection) return;
+    var isOpen = !!open;
+    calcDrawer.hidden = !isOpen;
+    if (calcBackdrop) calcBackdrop.hidden = !isOpen;
+    calcSection.classList.toggle('is-open', isOpen);
+    calcToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (calcToggleLabel) calcToggleLabel.textContent = isOpen ? '접기' : '계산하기';
+    if (!isOpen) closePicker();
+  }
+  if (calcToggle) {
+    calcToggle.addEventListener('click', function () {
+      setCalcOpen(calcDrawer.hidden);
+    });
+  }
+  if (calcBackdrop) {
+    calcBackdrop.addEventListener('click', function () { setCalcOpen(false); });
+  }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !pickPanel.hidden) { closePicker(); pickBtn.focus(); }
+    else if (e.key === 'Escape' && calcDrawer && !calcDrawer.hidden) { setCalcOpen(false); }
   });
 
   /* ---------- 시세표: 카테고리 묶음으로 그리기 ---------- */
@@ -1377,10 +1471,12 @@ window.TICKETZONE_VOUCHER_IMAGES = {
       cartEmpty.hidden = true;
       cartClear.hidden = false;
       cartCount.textContent = cart.length + '종 ' + totalQty + '장';
+      if (calcBadge) { calcBadge.textContent = cart.length + '종'; calcBadge.hidden = false; }
     } else {
       cartEmpty.hidden = false;
       cartClear.hidden = true;
       cartCount.textContent = '0종';
+      if (calcBadge) { calcBadge.hidden = true; }
     }
     payAmount.textContent = P.formatNumber(payTotal);
     getAmount.textContent = P.formatNumber(getTotal);
@@ -1582,11 +1678,12 @@ window.TICKETZONE_VOUCHER_IMAGES = {
     });
   }
 
-  /* 표에서 상품권을 눌렀을 때: 계산기에 담기만 하고 화면은 그대로 둔다 */
+  /* 표에서 상품권을 눌렀을 때: 계산기를 펼치고 해당 권종을 고른다 */
   function choose(idx) {
     var row = byIdx[String(idx)];
     if (!row) return;
     setPick(idx);
+    setCalcOpen(true);
   }
 
   /* 고른 권종으로 버튼 글씨·시세표 표시·권면 미리보기를 함께 바꾼다 */
